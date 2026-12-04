@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MotoLink: kayıtlar taşınıyor</title>
+<style>body{margin:0;background:#111214;color:#fff;font-family:sans-serif;display:flex;min-height:100vh;align-items:center;justify-content:center;text-align:center;padding:20px;box-sizing:border-box}a{color:#ffb020;font-weight:700}</style>
+</head><body><div><p id="m" style="font-size:18px">Eski kayıtların taşınıyor…</p><p id="s" style="color:#aab"></p></div>
+<script>
+(async function () {
+  var m = document.getElementById('m'), sub = document.getElementById('s');
+  var h = (location.hash || '').replace(/^#/, '');
+  var P = {}; h.split('&').forEach(function (x) { var i = x.indexOf('='); if (i > 0) P[x.slice(0, i)] = x.slice(i + 1); });
+  var next = './';
+  try { var n = decodeURIComponent(P.n || ''); if (/^[A-Za-z0-9_\-.\/?=&%]*$/.test(n) && n.indexOf('//') < 0 && n.charAt(0) !== '/') next = n || './'; } catch (e) {}
+  function go() { location.replace(next); }
+  var d = P.d || '';
+  if (!d) { go(); return; }
+  try { if (localStorage.getItem('migrated_from_old')) { go(); return; } } catch (e) { go(); return; }
+  try {
+    var text;
+    if (d.indexOf('g.') === 0) {
+      var s = d.slice(2).replace(/-/g, '+').replace(/_/g, '/'); while (s.length % 4) s += '=';
+      var bin = atob(s), a = new Uint8Array(bin.length); for (var i = 0; i < bin.length; i++) a[i] = bin.charCodeAt(i);
+      var ds = new DecompressionStream('gzip'); var w = ds.writable.getWriter(); w.write(a); w.close();
+      text = new TextDecoder().decode(await new Response(ds.readable).arrayBuffer());
+    } else {
+      text = decodeURIComponent(escape(atob(d.slice(2))));
+    }
+    var obj = JSON.parse(text), cnt = 0, back = {};
+    Object.keys(obj).forEach(function (k) {
+      if (k.indexOf('ml_') !== 0 || k === 'ml_pushToken' || k === 'ml_pushAsked') return;
+      try { var old = localStorage.getItem(k); if (old != null) back[k] = old; localStorage.setItem(k, obj[k]); cnt++; } catch (e) {}
+    });
+    try { localStorage.setItem('migrated_from_old', '1'); if (Object.keys(back).length) localStorage.setItem('premig_backup', JSON.stringify(back)); } catch (e) {}
+    m.textContent = '✅ Kayıtların taşındı.';
+    sub.textContent = cnt + ' kayıt aktarıldı. Uygulama açılıyor…';
+    setTimeout(go, 900);
+  } catch (e) {
+    m.textContent = 'Kayıtlar taşınamadı.';
+    sub.innerHTML = 'Uygulama boş açılacak. <a href="' + next + '">Devam et</a>';
+    setTimeout(go, 2500);
+  }
+})();
+</script></body></html>
