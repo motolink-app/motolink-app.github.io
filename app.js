@@ -1713,7 +1713,7 @@ function renderGuide() {
     catch (e) { toast(name + '\'e çıkış komutu gönderildi; sunucu: ' + (e.message || 'ulaşılamadı')); }
   }
 
-  // ------------------------------------------------------------ sıralama ve ünvan (1.4.38)
+  // ------------------------------------------------------------ sıralama ve ünvan (1.4.39)
   // Süre (odada en az 2 kişi) ve km, mevcut 5 dakikalık "tick" isteğine eklenir: ek istek, ek kota yok.
   const LB = { sec: 0, m: 0, last: null, levels: {}, lvAt: 0, lvKey: '', lvBusy: false, show: store.get('lbShow', true) !== false };
   const LB_HOURS = [0, 10, 50, 150, 400, 1000], LB_KMS = [0, 500, 2500, 10000, 30000, 100000];
@@ -1857,7 +1857,7 @@ function renderGuide() {
     S.tickFirst = setTimeout(() => tick(0), 20000);
     S.tickTimer = setInterval(() => { S.lastTick = Date.now(); tick(5); }, 5 * 60000);
     clearInterval(S.lbTimer);
-    // 1.4.38: sıralama için süre sadece yanında en az bir kişi varken sayılır
+    // 1.4.39: sıralama için süre sadece yanında en az bir kişi varken sayılır
     S.lbTimer = setInterval(() => { if (riders().length > 1) LB.sec += 5; }, 5000);
   }
   function stopTicks() { clearTimeout(S.tickFirst); clearInterval(S.tickTimer); clearInterval(S.lbTimer); S.tickFirst = S.tickTimer = S.lbTimer = null; }
@@ -2479,7 +2479,7 @@ function renderGuide() {
     $('#naviTop').classList.toggle('warn', off > 80);
     if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 10000) nvReroute(p); } else NV.off = 0;
   }
-  // 1.4.38: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
+  // 1.4.39: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
   async function fetchRouteJson(q) {
     const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
     let last = null;
@@ -3089,7 +3089,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web '+'1.4.35'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.39'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
