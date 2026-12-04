@@ -1713,7 +1713,7 @@ function renderGuide() {
     catch (e) { toast(name + '\'e çıkış komutu gönderildi; sunucu: ' + (e.message || 'ulaşılamadı')); }
   }
 
-  // ------------------------------------------------------------ sıralama ve ünvan (1.4.37)
+  // ------------------------------------------------------------ sıralama ve ünvan (1.4.38)
   // Süre (odada en az 2 kişi) ve km, mevcut 5 dakikalık "tick" isteğine eklenir: ek istek, ek kota yok.
   const LB = { sec: 0, m: 0, last: null, levels: {}, lvAt: 0, lvKey: '', lvBusy: false, show: store.get('lbShow', true) !== false };
   const LB_HOURS = [0, 10, 50, 150, 400, 1000], LB_KMS = [0, 500, 2500, 10000, 30000, 100000];
@@ -1857,7 +1857,7 @@ function renderGuide() {
     S.tickFirst = setTimeout(() => tick(0), 20000);
     S.tickTimer = setInterval(() => { S.lastTick = Date.now(); tick(5); }, 5 * 60000);
     clearInterval(S.lbTimer);
-    // 1.4.37: sıralama için süre sadece yanında en az bir kişi varken sayılır
+    // 1.4.38: sıralama için süre sadece yanında en az bir kişi varken sayılır
     S.lbTimer = setInterval(() => { if (riders().length > 1) LB.sec += 5; }, 5000);
   }
   function stopTicks() { clearTimeout(S.tickFirst); clearInterval(S.tickTimer); clearInterval(S.lbTimer); S.tickFirst = S.tickTimer = S.lbTimer = null; }
@@ -2279,8 +2279,7 @@ function renderGuide() {
     planMap.fitBounds(stops.map((s) => [s.lat, s.lon]), { padding: [30, 30], maxZoom: 13 });
     try {
       const q = stops.map((s) => s.lon + ',' + s.lat).join(';');
-      const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + q + '?overview=full&geometries=geojson&steps=true');
-      const j = await r.json(); if (my !== planSeq) return;
+      const j = await fetchRouteJson(q); if (my !== planSeq) return;
       const rt = j.routes && j.routes[0]; if (!rt) throw new Error('yok');
       const geo = rt.geometry.coordinates.map((c) => [c[1], c[0]]);
       planLayer = L.polyline(geo, { color: '#2d7cff', weight: 6, opacity: 0.9 }).addTo(planMap);
@@ -2478,7 +2477,22 @@ function renderGuide() {
     // yoldan çıktıysan yeniden hesapla
     const off = nvOffDist(p);
     $('#naviTop').classList.toggle('warn', off > 80);
-    if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 15000) nvReroute(p); } else NV.off = 0;
+    if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 10000) nvReroute(p); } else NV.off = 0;
+  }
+  // 1.4.38: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
+  async function fetchRouteJson(q) {
+    const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
+    let last = null;
+    for (const h of hosts) {
+      const ac = new AbortController(); const tm = setTimeout(() => ac.abort(), 8000);
+      try {
+        const r = await fetch(h + q + '?overview=full&geometries=geojson&steps=true', { signal: ac.signal });
+        const j = await r.json(); clearTimeout(tm);
+        if (j && j.routes && j.routes[0]) return j;
+        last = new Error('yok');
+      } catch (e) { clearTimeout(tm); last = e; }
+    }
+    throw last || new Error('rota sunucusu yok');
   }
   async function nvReroute(p) {
     NV.rerouting = true; NV.lastRe = Date.now();
@@ -2487,8 +2501,7 @@ function renderGuide() {
       const rest = NV.stops.slice(1).filter((s) => dist(p, s) > 300 || s === NV.dest);
       const pts = [{ lat: p.lat, lon: p.lon }].concat(rest);
       const q = pts.map((s) => s.lon + ',' + s.lat).join(';');
-      const r = await fetch('https://router.project-osrm.org/route/v1/driving/' + q + '?overview=full&geometries=geojson&steps=true');
-      const j = await r.json(); const rt = j.routes && j.routes[0]; if (!rt) throw new Error('yok');
+      const j = await fetchRouteJson(q); const rt = j.routes && j.routes[0]; if (!rt) throw new Error('yok');
       NV.steps = flatSteps(rt); NV.idx = 0; NV.geo = rt.geometry.coordinates.map((c) => [c[1], c[0]]); NV.said = {}; NV.off = 0; nvIndexSteps();
       if (NV.line) NV.map.removeLayer(NV.line);
       NV.line = L.polyline(NV.geo, { color: '#2d7cff', weight: 8, opacity: 0.9 }).addTo(NV.map);
