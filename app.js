@@ -948,7 +948,7 @@ function renderGuide() {
       // sessiz taşıyıcı: odada ses olmasa da kayıt akışı hiç kesilmesin
       try { const g = RK.ctx.createGain(); g.gain.value = 0; const o = RK.ctx.createOscillator(); o.connect(g); g.connect(RK.dest); o.start(); } catch (e) {}
       const mime = ['audio/mp4', 'audio/webm;codecs=opus', 'audio/webm'].find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
-      RK.mr = new MediaRecorder(RK.dest.stream, mime ? { mimeType: mime, audioBitsPerSecond: 48000 } : undefined);
+      RK.mr = new MediaRecorder(RK.dest.stream, mime ? { mimeType: mime, audioBitsPerSecond: 24000 } : undefined);
       RK.chunks = []; RK.tracks = new Set(); RK.t0 = Date.now();
       RK.mr.ondataavailable = (e) => { if (e.data && e.data.size) RK.chunks.push(e.data); };
       RK.mr.onstop = roomRecSave;
@@ -980,9 +980,11 @@ function renderGuide() {
     const blob = new Blob(RK.chunks, { type }); RK.chunks = [];
     const file = new File([blob], name, { type });
     const dl = () => { const u = URL.createObjectURL(blob); const a2 = document.createElement('a'); a2.href = u; a2.download = name; document.body.appendChild(a2); a2.click(); setTimeout(() => { URL.revokeObjectURL(u); a2.remove(); }, 4000); };
-    sheet('<h3>⏺ Kayıt hazır</h3><p>' + esc(name) + '</p><p class="small">Dosya sadece bu telefonda. Kaydet ya da paylaş.</p>' +
+    sheet('<h3>⏺ Kayıt hazır</h3><p>' + esc(name) + '</p><p class="small">Dosya sadece bu telefonda. iPhone\'da Kaydet / Paylaş düğmesine bas, Dosyalara Kaydet seçeneğini seçip istediğin klasöre koy; Dosyalar uygulamasından bulursun.</p>' +
+      '<audio id="rsAudio" controls preload="metadata" style="width:100%;margin:6px 0 10px"></audio>' +
       '<button class="mbtn amber" id="rsSave">💾 Kaydet / Paylaş</button><button class="mbtn raised" id="rsNo">Kapat</button>', (b) => {
       b.querySelector('#rsNo').onclick = closeSheet;
+      try { const au = b.querySelector('#rsAudio'); au.src = URL.createObjectURL(blob); } catch (e) {}   // 1.4.47: ileri / geri sarılabilen oynatıcı
       b.querySelector('#rsSave').onclick = async () => {
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); closeSheet(); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         dl(); closeSheet();
@@ -1715,7 +1717,7 @@ function renderGuide() {
     catch (e) { toast(name + '\'e çıkış komutu gönderildi; sunucu: ' + (e.message || 'ulaşılamadı')); }
   }
 
-  // ------------------------------------------------------------ sıralama ve ünvan (1.4.46)
+  // ------------------------------------------------------------ sıralama ve ünvan (1.4.47)
   // Süre (odada en az 2 kişi) ve km, mevcut 5 dakikalık "tick" isteğine eklenir: ek istek, ek kota yok.
   const LB = { sec: 0, m: 0, last: null, levels: {}, lvAt: 0, lvKey: '', lvBusy: false, show: store.get('lbShow', true) !== false };
   const LB_HOURS = [0, 10, 50, 150, 400, 1000], LB_KMS = [0, 500, 2500, 10000, 30000, 100000];
@@ -1779,7 +1781,7 @@ function renderGuide() {
     try { LBS.room = await api({ action: 'lb_room', room: S.code, identity: S.id, period: LBS.rperiod }); } catch (e) { LBS.room = null; }
     lbRender();
   }
-  // 1.4.46: ilk üçe madalya (kendi çizimimiz)
+  // 1.4.47: ilk üçe madalya (kendi çizimimiz)
   function medalSvg(i, h) {
     const c = [['#D9531E', '#B23A12', '#E8B923', '#B8860B', '#7A5600'], ['#3B7BD0', '#2A5DA8', '#C9D0D8', '#8A949F', '#5B646E'], ['#6E9A2B', '#52771C', '#D08A55', '#9A5D2E', '#6B3D18']][i];
     return '<svg width="' + Math.round(h * 0.77) + '" height="' + h + '" viewBox="0 0 40 52" style="vertical-align:middle"><path d="M10 0h8l6 18h-8z" fill="' + c[0] + '"/><path d="M30 0h-8l-6 18h8z" fill="' + c[1] + '"/><circle cx="20" cy="33" r="15" fill="' + c[2] + '" stroke="' + c[3] + '" stroke-width="2"/><circle cx="20" cy="33" r="10.5" fill="none" stroke="' + c[3] + '" stroke-width="1.2"/><text x="20" y="38.5" text-anchor="middle" font-size="15" font-weight="700" fill="' + c[4] + '" font-family="sans-serif">' + (i + 1) + '</text></svg>';
@@ -1873,7 +1875,7 @@ function renderGuide() {
     S.tickFirst = setTimeout(() => tick(0), 20000);
     S.tickTimer = setInterval(() => { S.lastTick = Date.now(); tick(5); }, 5 * 60000);
     clearInterval(S.lbTimer);
-    // 1.4.46: sıralama için süre sadece yanında en az bir kişi varken sayılır
+    // 1.4.47: sıralama için süre sadece yanında en az bir kişi varken sayılır
     S.lbTimer = setInterval(() => { if (riders().length > 1) LB.sec += 5; }, 5000);
   }
   function stopTicks() { clearTimeout(S.tickFirst); clearInterval(S.tickTimer); clearInterval(S.lbTimer); S.tickFirst = S.tickTimer = S.lbTimer = null; }
@@ -2496,7 +2498,7 @@ function renderGuide() {
     $('#naviTop').classList.toggle('warn', off > 80);
     if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 10000) nvReroute(p); } else NV.off = 0;
   }
-  // 1.4.46: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
+  // 1.4.47: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
   async function fetchRouteJson(q) {
     const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
     let last = null;
@@ -3106,7 +3108,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.46'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.47'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3142,9 +3144,9 @@ function renderGuide() {
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
     return 'P-' + Array.from(d.slice(0, 5)).map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join('');
   }
-  // 1.4.46: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
+  // 1.4.47: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
   const nudgeAt = {};
-  // 1.4.46: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
+  // 1.4.47: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
   function nudgeAlert(name) {
     try {
       const old = document.getElementById('nudgeBox'); if (old) old.remove();
@@ -3554,7 +3556,7 @@ function renderGuide() {
   renderAccount();
   if (store.get('rooms', []).length && Date.now() - store.get('lastBackup', 0) > 86400000) { store.set('lastBackup', Date.now()); backupSoon(); }
 
-  // ------------------------------------------------------------ 1.4.46 · rota videosu (kayıtlı sürüşü videoya çevir)
+  // ------------------------------------------------------------ 1.4.47 · rota videosu (kayıtlı sürüşü videoya çevir)
   const FILM = { raf: 0, rec: null, url: '', blob: null };
   function filmClose() {
     cancelAnimationFrame(FILM.raf);
@@ -3615,6 +3617,7 @@ function renderGuide() {
         im.src = 'https://tile.openstreetmap.org/' + z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png';
       }));
     }
+    const logo = new Image(); logo.src = 'img/wordmark.png';
     let t0 = 0, playing = true, pos = 0, recording = false, ready = false;
     const fmtT = (ms) => fmtDur(ms);
     function draw(p) {
@@ -3645,6 +3648,8 @@ function renderGuide() {
       g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 26px sans-serif';
       g.fillText('Toplam ' + (r.km || total / 1000).toFixed(1).replace('.', ',') + ' km · ' + fmtT(totalMs) + ' · en yüksek ' + Math.round(r.max || 0) + ' km/s', W / 2, H - 62);
       g.font = '600 16px sans-serif'; g.fillStyle = '#9aa0a8'; g.fillText('© OpenStreetMap · MotoLink', W / 2, H - 28);
+      // logo: ortada, kenardan uzak (kırpılarak atılamaz)
+      if (logo.complete && logo.naturalWidth) { const lw = W * 0.46, lh = lw * logo.naturalHeight / logo.naturalWidth; g.globalAlpha = 0.85; g.drawImage(logo, (W - lw) / 2, H * 0.60, lw, lh); g.globalAlpha = 1; }
     }
     function frame(ts) {
       if (!document.getElementById('filmOv')) return;
