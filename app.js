@@ -1715,7 +1715,7 @@ function renderGuide() {
     catch (e) { toast(name + '\'e çıkış komutu gönderildi; sunucu: ' + (e.message || 'ulaşılamadı')); }
   }
 
-  // ------------------------------------------------------------ sıralama ve ünvan (1.4.43)
+  // ------------------------------------------------------------ sıralama ve ünvan (1.4.44)
   // Süre (odada en az 2 kişi) ve km, mevcut 5 dakikalık "tick" isteğine eklenir: ek istek, ek kota yok.
   const LB = { sec: 0, m: 0, last: null, levels: {}, lvAt: 0, lvKey: '', lvBusy: false, show: store.get('lbShow', true) !== false };
   const LB_HOURS = [0, 10, 50, 150, 400, 1000], LB_KMS = [0, 500, 2500, 10000, 30000, 100000];
@@ -1770,6 +1770,7 @@ function renderGuide() {
         api({ action: 'lb_get', room: 'PUSH', identity: S.id, scope: 'km', period: LBS.period })
       ]);
       LBS.boards = { time: t, km: k };
+      try { LBS.cups = await api({ action: 'lb_cups', room: 'PUSH', identity: S.id }); } catch (e) {}
     } catch (e) { LBS.err = 'Sıralama alınamadı. İnternetini kontrol et. (Sunucu 0.9.65 yayınlandı mı?)'; }
     LBS.loading = false; lbRender();
   }
@@ -1778,10 +1779,14 @@ function renderGuide() {
     try { LBS.room = await api({ action: 'lb_room', room: S.code, identity: S.id, period: LBS.rperiod }); } catch (e) { LBS.room = null; }
     lbRender();
   }
-  // 1.4.43: ilk üçe madalya (kendi çizimimiz)
+  // 1.4.44: ilk üçe madalya (kendi çizimimiz)
   function medalSvg(i, h) {
     const c = [['#D9531E', '#B23A12', '#E8B923', '#B8860B', '#7A5600'], ['#3B7BD0', '#2A5DA8', '#C9D0D8', '#8A949F', '#5B646E'], ['#6E9A2B', '#52771C', '#D08A55', '#9A5D2E', '#6B3D18']][i];
     return '<svg width="' + Math.round(h * 0.77) + '" height="' + h + '" viewBox="0 0 40 52" style="vertical-align:middle"><path d="M10 0h8l6 18h-8z" fill="' + c[0] + '"/><path d="M30 0h-8l-6 18h8z" fill="' + c[1] + '"/><circle cx="20" cy="33" r="15" fill="' + c[2] + '" stroke="' + c[3] + '" stroke-width="2"/><circle cx="20" cy="33" r="10.5" fill="none" stroke="' + c[3] + '" stroke-width="1.2"/><text x="20" y="38.5" text-anchor="middle" font-size="15" font-weight="700" fill="' + c[4] + '" font-family="sans-serif">' + (i + 1) + '</text></svg>';
+  }
+  function cupSvg(i, h) {
+    const c = [['#E8B923', '#B8860B'], ['#C9D0D8', '#8A949F'], ['#D08A55', '#9A5D2E']][i];
+    return '<svg width="' + h + '" height="' + h + '" viewBox="0 0 48 48" style="vertical-align:middle"><path d="M12 6h24v14a12 12 0 0 1-24 0z" fill="' + c[0] + '" stroke="' + c[1] + '" stroke-width="2"/><path d="M12 10H6a6 6 0 0 0 6 12M36 10h6a6 6 0 0 1-6 12" fill="none" stroke="' + c[1] + '" stroke-width="2"/><rect x="21" y="32" width="6" height="6" fill="' + c[1] + '"/><rect x="14" y="38" width="20" height="4" fill="#8A5A1E"/><rect x="11" y="42" width="26" height="5" fill="#6B4416"/></svg>';
   }
   function lbRowHtml(rank, e, right, sub) {
     return '<div class="lbrow' + (e.me ? ' me' : '') + '"><b class="lbn">' + (rank <= 3 ? medalSvg(rank - 1, 28) : rank) + '</b><div class="av" style="background:' + colorOf(e.i || e.n) + '">' + esc(initial(e.n)) + '</div>' +
@@ -1807,6 +1812,10 @@ function renderGuide() {
       h += '<div class="lbLcd"><small>BENİM SIRALAMAM · ' + String(per).toLocaleUpperCase('tr-TR') + '</small><div class="lbtwo">' +
         '<div><small>ODADA SÜRE</small><b>' + (t && t.rank > 0 ? '#' + t.rank : '—') + '</b><small>' + (t && t.v > 0 ? lbFmtTime(t.v) : 'henüz yok') + '</small></div>' +
         '<div><small>KİLOMETRE</small><b>' + (k && k.rank > 0 ? '#' + k.rank : '—') + '</b><small>' + (k && k.v > 0 ? lbFmtKm(k.v) : 'henüz yok') + '</small></div></div></div>';
+      if (LBS.cups) {
+        const cu = (i, l, n) => '<span style="display:flex;align-items:center;gap:4px">' + cupSvg(i, 30) + '<span style="display:flex;flex-direction:column;line-height:1.1"><b style="font-size:15px">' + (n || 0) + '</b><small style="font-size:10px;opacity:.7">' + l + '</small></span></span>';
+        h += '<div style="display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 10px;margin:6px 0;border-radius:12px;background:rgba(127,127,127,.15)"><b style="font-size:12px;color:#ffb300">Kupalarım</b>' + cu(0, 'Gün', LBS.cups.day) + cu(1, 'Ay', LBS.cups.month) + cu(2, 'Yıl', LBS.cups.year) + '</div>';
+      }
       const views = [['time', 'ODADA SÜRE'], ['km', 'KİLOMETRE']].concat(inRoom ? [['room', 'BU ODA']] : []);
       h += '<div class="lbtabs">' + views.map((v) => '<button class="mbtn ' + (LBS.view === v[0] ? 'amber' : 'raised') + '" data-v="' + v[0] + '">' + v[1] + '</button>').join('') + '</div>';
       const pers = LBS.view === 'room' ? LB_RPERIODS : LB_PERIODS, cur = LBS.view === 'room' ? LBS.rperiod : LBS.period;
@@ -1864,7 +1873,7 @@ function renderGuide() {
     S.tickFirst = setTimeout(() => tick(0), 20000);
     S.tickTimer = setInterval(() => { S.lastTick = Date.now(); tick(5); }, 5 * 60000);
     clearInterval(S.lbTimer);
-    // 1.4.43: sıralama için süre sadece yanında en az bir kişi varken sayılır
+    // 1.4.44: sıralama için süre sadece yanında en az bir kişi varken sayılır
     S.lbTimer = setInterval(() => { if (riders().length > 1) LB.sec += 5; }, 5000);
   }
   function stopTicks() { clearTimeout(S.tickFirst); clearInterval(S.tickTimer); clearInterval(S.lbTimer); S.tickFirst = S.tickTimer = S.lbTimer = null; }
@@ -2486,7 +2495,7 @@ function renderGuide() {
     $('#naviTop').classList.toggle('warn', off > 80);
     if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 10000) nvReroute(p); } else NV.off = 0;
   }
-  // 1.4.43: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
+  // 1.4.44: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
   async function fetchRouteJson(q) {
     const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
     let last = null;
@@ -3096,7 +3105,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.43'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.44'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3132,9 +3141,9 @@ function renderGuide() {
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
     return 'P-' + Array.from(d.slice(0, 5)).map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join('');
   }
-  // 1.4.43: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
+  // 1.4.44: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
   const nudgeAt = {};
-  // 1.4.43: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
+  // 1.4.44: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
   function nudgeAlert(name) {
     try {
       const old = document.getElementById('nudgeBox'); if (old) old.remove();
