@@ -984,7 +984,7 @@ function renderGuide() {
       '<audio id="rsAudio" controls preload="metadata" style="width:100%;margin:6px 0 10px"></audio>' +
       '<button class="mbtn amber" id="rsSave">💾 Kaydet / Paylaş</button><button class="mbtn raised" id="rsNo">Kapat</button>', (b) => {
       b.querySelector('#rsNo').onclick = closeSheet;
-      try { const au = b.querySelector('#rsAudio'); au.src = URL.createObjectURL(blob); } catch (e) {}   // 1.4.47: ileri / geri sarılabilen oynatıcı
+      try { const au = b.querySelector('#rsAudio'); au.src = URL.createObjectURL(blob); } catch (e) {}   // 1.4.48: ileri / geri sarılabilen oynatıcı
       b.querySelector('#rsSave').onclick = async () => {
         try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: name }); closeSheet(); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
         dl(); closeSheet();
@@ -1717,7 +1717,7 @@ function renderGuide() {
     catch (e) { toast(name + '\'e çıkış komutu gönderildi; sunucu: ' + (e.message || 'ulaşılamadı')); }
   }
 
-  // ------------------------------------------------------------ sıralama ve ünvan (1.4.47)
+  // ------------------------------------------------------------ sıralama ve ünvan (1.4.48)
   // Süre (odada en az 2 kişi) ve km, mevcut 5 dakikalık "tick" isteğine eklenir: ek istek, ek kota yok.
   const LB = { sec: 0, m: 0, last: null, levels: {}, lvAt: 0, lvKey: '', lvBusy: false, show: store.get('lbShow', true) !== false };
   const LB_HOURS = [0, 10, 50, 150, 400, 1000], LB_KMS = [0, 500, 2500, 10000, 30000, 100000];
@@ -1781,7 +1781,7 @@ function renderGuide() {
     try { LBS.room = await api({ action: 'lb_room', room: S.code, identity: S.id, period: LBS.rperiod }); } catch (e) { LBS.room = null; }
     lbRender();
   }
-  // 1.4.47: ilk üçe madalya (kendi çizimimiz)
+  // 1.4.48: ilk üçe madalya (kendi çizimimiz)
   function medalSvg(i, h) {
     const c = [['#D9531E', '#B23A12', '#E8B923', '#B8860B', '#7A5600'], ['#3B7BD0', '#2A5DA8', '#C9D0D8', '#8A949F', '#5B646E'], ['#6E9A2B', '#52771C', '#D08A55', '#9A5D2E', '#6B3D18']][i];
     return '<svg width="' + Math.round(h * 0.77) + '" height="' + h + '" viewBox="0 0 40 52" style="vertical-align:middle"><path d="M10 0h8l6 18h-8z" fill="' + c[0] + '"/><path d="M30 0h-8l-6 18h8z" fill="' + c[1] + '"/><circle cx="20" cy="33" r="15" fill="' + c[2] + '" stroke="' + c[3] + '" stroke-width="2"/><circle cx="20" cy="33" r="10.5" fill="none" stroke="' + c[3] + '" stroke-width="1.2"/><text x="20" y="38.5" text-anchor="middle" font-size="15" font-weight="700" fill="' + c[4] + '" font-family="sans-serif">' + (i + 1) + '</text></svg>';
@@ -1875,7 +1875,7 @@ function renderGuide() {
     S.tickFirst = setTimeout(() => tick(0), 20000);
     S.tickTimer = setInterval(() => { S.lastTick = Date.now(); tick(5); }, 5 * 60000);
     clearInterval(S.lbTimer);
-    // 1.4.47: sıralama için süre sadece yanında en az bir kişi varken sayılır
+    // 1.4.48: sıralama için süre sadece yanında en az bir kişi varken sayılır
     S.lbTimer = setInterval(() => { if (riders().length > 1) LB.sec += 5; }, 5000);
   }
   function stopTicks() { clearTimeout(S.tickFirst); clearInterval(S.tickTimer); clearInterval(S.lbTimer); S.tickFirst = S.tickTimer = S.lbTimer = null; }
@@ -2498,7 +2498,7 @@ function renderGuide() {
     $('#naviTop').classList.toggle('warn', off > 80);
     if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 10000) nvReroute(p); } else NV.off = 0;
   }
-  // 1.4.47: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
+  // 1.4.48: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
   async function fetchRouteJson(q) {
     const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
     let last = null;
@@ -3108,7 +3108,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.47'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.48'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3144,9 +3144,9 @@ function renderGuide() {
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
     return 'P-' + Array.from(d.slice(0, 5)).map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join('');
   }
-  // 1.4.47: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
+  // 1.4.48: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
   const nudgeAt = {};
-  // 1.4.47: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
+  // 1.4.48: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
   function nudgeAlert(name) {
     try {
       const old = document.getElementById('nudgeBox'); if (old) old.remove();
@@ -3556,7 +3556,7 @@ function renderGuide() {
   renderAccount();
   if (store.get('rooms', []).length && Date.now() - store.get('lastBackup', 0) > 86400000) { store.set('lastBackup', Date.now()); backupSoon(); }
 
-  // ------------------------------------------------------------ 1.4.47 · rota videosu (kayıtlı sürüşü videoya çevir)
+  // ------------------------------------------------------------ 1.4.48 · rota videosu (kayıtlı sürüşü videoya çevir)
   const FILM = { raf: 0, rec: null, url: '', blob: null };
   function filmClose() {
     cancelAnimationFrame(FILM.raf);
@@ -3639,17 +3639,17 @@ function renderGuide() {
       let kmh = Math.min(r.max || 300, hav(a, b) / dt * 3.6); if (!isFinite(kmh)) kmh = 0;
       // üst bilgi
       g.fillStyle = 'rgba(10,10,12,.78)'; g.fillRect(0, 0, W, 150);
-      g.fillStyle = '#ff7a00'; g.font = '900 30px sans-serif'; g.textAlign = 'left'; g.fillText('MOTOLINK', 28, 52);
-      g.fillStyle = '#fff'; g.font = '700 22px sans-serif'; g.fillText(new Date(r.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), 28, 88);
-      g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '900 54px sans-serif'; g.fillText((want / 1000).toFixed(1).replace('.', ',') + ' km', W - 28, 70);
-      g.font = '700 22px sans-serif'; g.fillStyle = '#c9ccd2'; g.fillText(fmtT(totalMs * p) + ' · ' + Math.round(kmh) + ' km/s', W - 28, 108);
+      g.textAlign = 'left'; g.fillStyle = '#c9ccd2'; g.font = '700 22px sans-serif';
+      g.fillText(new Date(r.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), 28, 38);
+      g.fillStyle = '#fff'; g.font = '900 54px sans-serif'; g.fillText((want / 1000).toFixed(1).replace('.', ',') + ' km', 28, 94);
+      g.font = '700 22px sans-serif'; g.fillStyle = '#c9ccd2'; g.fillText(fmtT(totalMs * p) + ' · ' + Math.round(kmh) + ' km/s', 28, 130);
+      // logo: sağ üst köşe, altı gölgeli
+      if (logo.complete && logo.naturalWidth) { const lw = W * 0.30, lh = lw * logo.naturalHeight / logo.naturalWidth; g.save(); g.shadowColor = 'rgba(0,0,0,.85)'; g.shadowBlur = 10; g.shadowOffsetY = 4; g.drawImage(logo, W - lw - 24, 22, lw, lh); g.restore(); }
       // alt bilgi
       g.fillStyle = 'rgba(10,10,12,.78)'; g.fillRect(0, H - 120, W, 120);
       g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 26px sans-serif';
       g.fillText('Toplam ' + (r.km || total / 1000).toFixed(1).replace('.', ',') + ' km · ' + fmtT(totalMs) + ' · en yüksek ' + Math.round(r.max || 0) + ' km/s', W / 2, H - 62);
       g.font = '600 16px sans-serif'; g.fillStyle = '#9aa0a8'; g.fillText('© OpenStreetMap · MotoLink', W / 2, H - 28);
-      // logo: ortada, kenardan uzak (kırpılarak atılamaz)
-      if (logo.complete && logo.naturalWidth) { const lw = W * 0.46, lh = lw * logo.naturalHeight / logo.naturalWidth; g.globalAlpha = 0.85; g.drawImage(logo, (W - lw) / 2, H * 0.60, lw, lh); g.globalAlpha = 1; }
     }
     function frame(ts) {
       if (!document.getElementById('filmOv')) return;
