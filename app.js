@@ -3,7 +3,7 @@
  * aynı oda mesajlarını konuşur: herkes aynı odada buluşur.
  */
 // 1.4.28: Ayarlar > Kullanım kılavuzu (iPhone / web'e göre)
-const GUIDE = [["1. Başlarken (iPhone / web)", "MotoLink'in iPhone'da App Store uygulaması yoktur; web sürümü kullanılır ve Android'dekilerle aynı odalarda konuşursun.\nKurulum: Safari'de adresi aç, alttaki Paylaş (□↑) düğmesine dokun, \"Ana Ekrana Ekle\"yi seç. Artık uygulama gibi ana ekrandan açılır.\nİlk açılışta adını yaz. Mikrofon ve konum iznine \"İzin ver\" de."], ["2. iPhone'un sınırları (önemli)", "• Ekran açık kalmalı: iPhone, arka plandaki web uygulamasının mikrofonunu kapatır. Sürüşte MotoLink ekranı açık dursun (Ayarlar'daki \"Ekran açık kalsın\" seçeneğini aç).\n• Ekran kilitlenirse tekrar açınca \"Odana geri dön\" ile tek dokunuşla dönersin.\n• Yakın mod (internetsiz Bluetooth / Wi-Fi) yoktur; iPhone yakın moda katılamaz.\n• Kaza algılama yoktur.\n• Bildirimler için Safari'de uygulamayı ana ekrana ekleyip bildirim iznini vermen gerekir."], ["3. Oda açma ve odaya girme", "Oda oluştur: Tek seferlik oda hemen açılır. Kalıcı oda için ad yaz, istersen şifre koy; \"Girişte yönetici onayı\" da seçebilirsin.\nOdaya gir: Kod yaz, QR okut ya da gelen bağlantıya dokun. Girdiğin odalar listede durur, kaç kişi olduğu da yazar.\nOdadan ayrılmak için oda sayfasındaki \"Odadan ayrıl\"a dokun."], ["4. Konuşma modları", "• Bas-konuş: Büyük düğmeye basılı tut, konuş, bırak.\n• Eller serbest: Konuşunca mikrofon kendiliğinden açılır.\n• Sürekli açık: Mikrofon hep açıktır.\nYönetici herkesi bas-konuşa alıp kilitleyebilir. Biri konuşurken oda müziği kısılır.\nBüyük düğmenin etrafındaki halkayı sürükleyerek odanın ses seviyesini ayarlarsın."], ["5. Kulaklık ve hoparlör", "Bas-konuş düğmesinin altındaki Kulaklık ve Hoparlör düğmeleriyle çıkışı seçersin. iPhone'da çıkış cihazını seçme sınırlıdır; Bluetooth kulaklık bağlıysa ses oradan gelir. Ses gelmiyorsa iPhone'un ses düğmesine ve sessiz modu anahtarına bak."], ["6. Harita ve navigasyon", "Harita sayfasında odadakilerin yerini ve hızını görürsün. Birine dokununca takip edersin.\nHedef seçip rota çizebilir, uygulama içi navigasyonu başlatabilirsin: dönüş oku, kalan mesafe, varış saati ve hız ekranda görünür.\nSürüşünü kaydedip rotalarına ekleyebilirsin.\nRota hazırlanınca \"🧭 Google Haritalar'da aç\" düğmesiyle aynı rotayı Google Haritalar'da açabilirsin.\nNot: Rotayı videoya çevirme (Sürüş filmi) sadece Android uygulamasındadır; iPhone / web'de yoktur.\nBuluşma noktası: Yönetici YÖNET > \"Buluşma noktası koy\"a dokunur, haritayı kaydırıp ortadaki iğneyle yeri seçer, adı, tarihi ve saati yazar. Nokta odaya kaydolur; odaya giren herkes haritada saatiyle görür, dokununca yol tarifi alır.\nKonum paylaşımı Ayarlar'dan açılıp kapatılır. Kapalıysa kimse seni haritada göremez.\nNot: Hızın görünmesi için konum canlı paylaşılmalı ve ekran açık olmalıdır."], ["7. S.O.S", "S.O.S düğmesine basınca nedeni seç. Çağrın odalardaki ve arkadaşlarındaki herkese gider. İptal edebilirsin.\nBunu internet olan yerde kullanabilirsin. Acil durumda 112'yi ara."], ["8. Mesajlar ve fotoğraf", "💬 Mesajlar'dan odaya ya da tek kişiye yazarsın. Sürüşte yazı kapalıdır, hazır mesajlar kalır.\nYazı satırının yanındaki 📍 düğmesi konumunu odaya gönderir; gelen konuma dokununca harita açılır.\nKamera düğmesiyle fotoğraf gönderirsin; fotoğraf sunucuda saklanmaz.\nUygunsuz mesaj ya da fotoğrafa dokunup \"Bildir\" ya da \"Engelle\" seçebilirsin."], ["9. Müzik ve radyo", "Müzik sayfasında internet radyosu çalarsın. Odada paylaşırsan herkes birlikte dinler. Android'li arkadaşın telefon müziğini paylaşırsa onu da duyarsın.\nRadyo satırında önceki / oynat / sonraki düğmeleri vardır."], ["10. Arkadaşlar", "Arkadaş kodun: Ayarlar ya da Ana sayfadaki \"Arkadaş kodum\"dan görürsün.\nArkadaş ekle: Kodu yaz ya da odada birinin adına dokunup \"Arkadaş olarak ekle\" de. Arkadaşını ararsan ona özel oda açılır.\nUygulaması olmayan birini davet etmek için \"Arkadaş ekle\" ekranındaki \"MotoLink'e davet et\" düğmesini kullan."], ["11. Oda yönetimi (YÖNET)", "Odayı açan ve yönetici yapılanlar YÖNET menüsünü görür:\n• Konuşmaları kaydet / durdur.\n• Herkesi bas-konuşa al, odayı kilitle, herkesi sustur ya da serbest bırak.\n• Girişte yönetici onayı iste.\n• Odaya duyuru gönder: herkesin ekranında çıkar ve sesli okunur.\n• Kayıtlı üyeler: odaya daha önce giren herkesi ve son giriş zamanını görürsün.\n• Oda adını düzenle (adı yanlış yazdıysan): giriş kodu değişmez. Sadece odayı açan yapabilir.\n• Oda seçenekleri: odanın satırındaki ✕ ya da satıra uzun basınca menü açılır: odaya bağlan, kodu kopyala, oda üyeliğinden ayrıl, odayı sil (sadece odayı açan, herkes için ya da sadece listenden).\n• Birini odadan çıkar (30 dakika geri giremez), yönetici ekle / çıkar."], ["12. Arkadaşlarını davet etme", "Odadayken Paylaş: \"Android için davet\" ya da \"iPhone için davet\" seç. QR kodu da gösterebilirsin.\nAyarlar > Arkadaşlarını davet et: hepsini birlikte, sadece Android ya da sadece iPhone bağlantısını gönderirsin."], ["13. Hesap, yedek ve telefon değiştirme", "Safari verisi silinse ya da yeni telefona geçsen odaların şunlarla geri gelir:\n• Kimlik kodu: Ayarlar > Hesap ve yedek > \"Kimlik kodum\". \"ML-\" ile başlayan kodu sakla; \"Kodla geri yükle\" ile gir.\n• Google ile bağlan: Aynı Gmail ile girersen hesabın geri gelir. Yanlış hesapla bağlandıysan \"Google bağlantısını kaldır\"a bas.\nKimlik kodunu kimseyle paylaşma."], ["14. Sorun giderme", "Duyamıyoruz: Oda sayfasından çıkıp tekrar girin. Ekranın açık olduğundan ve sessiz modun kapalı olduğundan emin olun.\nHız görünmüyor: Konum izni verilmiş ve konum paylaşımı açık olmalı; ekran açık kalmalı.\nEski sürüm görünüyor: Uygulamayı tamamen kapatıp yeniden aç. Olmazsa Safari'de sayfayı yenile.\nBildirim yok: Uygulamayı ana ekrana ekleyip bildirim iznini ver."]];
+const GUIDE = [["1. Başlarken (iPhone / web)", "MotoLink'in iPhone'da App Store uygulaması yoktur; web sürümü kullanılır ve Android'dekilerle aynı odalarda konuşursun.\nKurulum: Safari'de adresi aç, alttaki Paylaş (□↑) düğmesine dokun, \"Ana Ekrana Ekle\"yi seç. Artık uygulama gibi ana ekrandan açılır.\nİlk açılışta adını yaz. Mikrofon ve konum iznine \"İzin ver\" de."], ["2. iPhone'un sınırları (önemli)", "• Ekran açık kalmalı: iPhone, arka plandaki web uygulamasının mikrofonunu kapatır. Sürüşte MotoLink ekranı açık dursun (Ayarlar'daki \"Ekran açık kalsın\" seçeneğini aç).\n• Ekran kilitlenirse tekrar açınca \"Odana geri dön\" ile tek dokunuşla dönersin.\n• Yakın mod (internetsiz Bluetooth / Wi-Fi) yoktur; iPhone yakın moda katılamaz.\n• Kaza algılama yoktur.\n• Bildirimler için Safari'de uygulamayı ana ekrana ekleyip bildirim iznini vermen gerekir."], ["3. Oda açma ve odaya girme", "Oda oluştur: Tek seferlik oda hemen açılır. Kalıcı oda için ad yaz, istersen şifre koy; \"Girişte yönetici onayı\" da seçebilirsin.\nOdaya gir: Kod yaz, QR okut ya da gelen bağlantıya dokun. Girdiğin odalar listede durur, kaç kişi olduğu da yazar.\nOdadan ayrılmak için oda sayfasındaki \"Odadan ayrıl\"a dokun."], ["4. Konuşma modları", "• Bas-konuş: Büyük düğmeye basılı tut, konuş, bırak.\n• Eller serbest: Konuşunca mikrofon kendiliğinden açılır.\n• Sürekli açık: Mikrofon hep açıktır.\nYönetici herkesi bas-konuşa alıp kilitleyebilir. Biri konuşurken oda müziği kısılır.\nBüyük düğmenin etrafındaki halkayı sürükleyerek odanın ses seviyesini ayarlarsın."], ["5. Kulaklık ve hoparlör", "Bas-konuş düğmesinin altındaki Kulaklık ve Hoparlör düğmeleriyle çıkışı seçersin. iPhone'da çıkış cihazını seçme sınırlıdır; Bluetooth kulaklık bağlıysa ses oradan gelir. Ses gelmiyorsa iPhone'un ses düğmesine ve sessiz modu anahtarına bak."], ["6. Harita ve navigasyon", "Harita sayfasında odadakilerin yerini ve hızını görürsün. Birine dokununca takip edersin.\nHedef seçip rota çizebilir, uygulama içi navigasyonu başlatabilirsin: dönüş oku, kalan mesafe, varış saati ve hız ekranda görünür.\nSürüşünü kaydedip rotalarına ekleyebilirsin.\nRota hazırlanınca \"🧭 Google Haritalar'da aç\" düğmesiyle aynı rotayı Google Haritalar'da açabilirsin.\nRota videosu: Ana sayfadaki \"ROTA VİDEOSU\" tuşuna dokun, kayıtlı sürüşünü seç. Harita üzerinde rotan çizilir; Tam ekran izleyebilir, \"Video kaydet\" ile videoya çevirip paylaşabilirsin (kayıt sürüş uzunluğuna göre 10-25 sn sürer, bu sırada ekranı kapatma).\nBuluşma noktası: Yönetici YÖNET > \"Buluşma noktası koy\"a dokunur, haritayı kaydırıp ortadaki iğneyle yeri seçer, adı, tarihi ve saati yazar. Nokta odaya kaydolur; odaya giren herkes haritada saatiyle görür, dokununca yol tarifi alır.\nKonum paylaşımı Ayarlar'dan açılıp kapatılır. Kapalıysa kimse seni haritada göremez.\nNot: Hızın görünmesi için konum canlı paylaşılmalı ve ekran açık olmalıdır."], ["7. S.O.S", "S.O.S düğmesine basınca nedeni seç. Çağrın odalardaki ve arkadaşlarındaki herkese gider. İptal edebilirsin.\nBunu internet olan yerde kullanabilirsin. Acil durumda 112'yi ara."], ["8. Mesajlar ve fotoğraf", "💬 Mesajlar'dan odaya ya da tek kişiye yazarsın. Sürüşte yazı kapalıdır, hazır mesajlar kalır.\nYazı satırının yanındaki 📍 düğmesi konumunu odaya gönderir; gelen konuma dokununca harita açılır.\nKamera düğmesiyle fotoğraf gönderirsin; fotoğraf sunucuda saklanmaz.\nUygunsuz mesaj ya da fotoğrafa dokunup \"Bildir\" ya da \"Engelle\" seçebilirsin."], ["9. Müzik ve radyo", "Müzik sayfasında internet radyosu çalarsın. Odada paylaşırsan herkes birlikte dinler. Android'li arkadaşın telefon müziğini paylaşırsa onu da duyarsın.\nRadyo satırında önceki / oynat / sonraki düğmeleri vardır."], ["10. Arkadaşlar", "Arkadaş kodun: Ayarlar ya da Ana sayfadaki \"Arkadaş kodum\"dan görürsün.\nArkadaş ekle: Kodu yaz ya da odada birinin adına dokunup \"Arkadaş olarak ekle\" de. Arkadaşını ararsan ona özel oda açılır.\nUygulaması olmayan birini davet etmek için \"Arkadaş ekle\" ekranındaki \"MotoLink'e davet et\" düğmesini kullan."], ["11. Oda yönetimi (YÖNET)", "Odayı açan ve yönetici yapılanlar YÖNET menüsünü görür:\n• Konuşmaları kaydet / durdur.\n• Herkesi bas-konuşa al, odayı kilitle, herkesi sustur ya da serbest bırak.\n• Girişte yönetici onayı iste.\n• Odaya duyuru gönder: herkesin ekranında çıkar ve sesli okunur.\n• Kayıtlı üyeler: odaya daha önce giren herkesi ve son giriş zamanını görürsün.\n• Oda adını düzenle (adı yanlış yazdıysan): giriş kodu değişmez. Sadece odayı açan yapabilir.\n• Oda seçenekleri: odanın satırındaki ✕ ya da satıra uzun basınca menü açılır: odaya bağlan, kodu kopyala, oda üyeliğinden ayrıl, odayı sil (sadece odayı açan, herkes için ya da sadece listenden).\n• Birini odadan çıkar (30 dakika geri giremez), yönetici ekle / çıkar."], ["12. Arkadaşlarını davet etme", "Odadayken Paylaş: \"Android için davet\" ya da \"iPhone için davet\" seç. QR kodu da gösterebilirsin.\nAyarlar > Arkadaşlarını davet et: hepsini birlikte, sadece Android ya da sadece iPhone bağlantısını gönderirsin."], ["13. Hesap, yedek ve telefon değiştirme", "Safari verisi silinse ya da yeni telefona geçsen odaların şunlarla geri gelir:\n• Kimlik kodu: Ayarlar > Hesap ve yedek > \"Kimlik kodum\". \"ML-\" ile başlayan kodu sakla; \"Kodla geri yükle\" ile gir.\n• Google ile bağlan: Aynı Gmail ile girersen hesabın geri gelir. Yanlış hesapla bağlandıysan \"Google bağlantısını kaldır\"a bas.\nKimlik kodunu kimseyle paylaşma."], ["14. Sorun giderme", "Duyamıyoruz: Oda sayfasından çıkıp tekrar girin. Ekranın açık olduğundan ve sessiz modun kapalı olduğundan emin olun.\nHız görünmüyor: Konum izni verilmiş ve konum paylaşımı açık olmalı; ekran açık kalmalı.\nEski sürüm görünüyor: Uygulamayı tamamen kapatıp yeniden aç. Olmazsa Safari'de sayfayı yenile.\nBildirim yok: Uygulamayı ana ekrana ekleyip bildirim iznini ver."]];
 function renderGuide() {
   const b = document.querySelector('#guideBox'); if (!b) return;
   const esc = t => String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
@@ -1715,7 +1715,7 @@ function renderGuide() {
     catch (e) { toast(name + '\'e çıkış komutu gönderildi; sunucu: ' + (e.message || 'ulaşılamadı')); }
   }
 
-  // ------------------------------------------------------------ sıralama ve ünvan (1.4.44)
+  // ------------------------------------------------------------ sıralama ve ünvan (1.4.45)
   // Süre (odada en az 2 kişi) ve km, mevcut 5 dakikalık "tick" isteğine eklenir: ek istek, ek kota yok.
   const LB = { sec: 0, m: 0, last: null, levels: {}, lvAt: 0, lvKey: '', lvBusy: false, show: store.get('lbShow', true) !== false };
   const LB_HOURS = [0, 10, 50, 150, 400, 1000], LB_KMS = [0, 500, 2500, 10000, 30000, 100000];
@@ -1779,7 +1779,7 @@ function renderGuide() {
     try { LBS.room = await api({ action: 'lb_room', room: S.code, identity: S.id, period: LBS.rperiod }); } catch (e) { LBS.room = null; }
     lbRender();
   }
-  // 1.4.44: ilk üçe madalya (kendi çizimimiz)
+  // 1.4.45: ilk üçe madalya (kendi çizimimiz)
   function medalSvg(i, h) {
     const c = [['#D9531E', '#B23A12', '#E8B923', '#B8860B', '#7A5600'], ['#3B7BD0', '#2A5DA8', '#C9D0D8', '#8A949F', '#5B646E'], ['#6E9A2B', '#52771C', '#D08A55', '#9A5D2E', '#6B3D18']][i];
     return '<svg width="' + Math.round(h * 0.77) + '" height="' + h + '" viewBox="0 0 40 52" style="vertical-align:middle"><path d="M10 0h8l6 18h-8z" fill="' + c[0] + '"/><path d="M30 0h-8l-6 18h8z" fill="' + c[1] + '"/><circle cx="20" cy="33" r="15" fill="' + c[2] + '" stroke="' + c[3] + '" stroke-width="2"/><circle cx="20" cy="33" r="10.5" fill="none" stroke="' + c[3] + '" stroke-width="1.2"/><text x="20" y="38.5" text-anchor="middle" font-size="15" font-weight="700" fill="' + c[4] + '" font-family="sans-serif">' + (i + 1) + '</text></svg>';
@@ -1873,7 +1873,7 @@ function renderGuide() {
     S.tickFirst = setTimeout(() => tick(0), 20000);
     S.tickTimer = setInterval(() => { S.lastTick = Date.now(); tick(5); }, 5 * 60000);
     clearInterval(S.lbTimer);
-    // 1.4.44: sıralama için süre sadece yanında en az bir kişi varken sayılır
+    // 1.4.45: sıralama için süre sadece yanında en az bir kişi varken sayılır
     S.lbTimer = setInterval(() => { if (riders().length > 1) LB.sec += 5; }, 5000);
   }
   function stopTicks() { clearTimeout(S.tickFirst); clearInterval(S.tickTimer); clearInterval(S.lbTimer); S.tickFirst = S.tickTimer = S.lbTimer = null; }
@@ -2110,9 +2110,10 @@ function renderGuide() {
     const rs = routesList();
     $('#routesList').innerHTML = rs.length ? rs.map((r, i) => '<div class="row raised rrow"><div class="tx"><b>' + esc(new Date(r.at).toLocaleString('tr-TR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit' })) + '</b>' +
       '<small>' + r.km.toFixed(1).replace('.', ',') + ' km · ' + fmtDur(r.ms) + ' · ort ' + Math.round(r.km / (r.ms / 3600000 || 1)) + ' · en yüksek ' + Math.round(r.max) + ' km/s</small>' +
-      '<div class="acts"><button data-show="' + i + '">🗺 Haritada</button><button data-gpx="' + i + '">⬇ GPX</button><button class="del" data-del="' + i + '">🗑</button></div></div></div>').join('')
+      '<div class="acts"><button data-show="' + i + '">🗺 Haritada</button><button data-film="' + i + '">🎬 Video</button><button data-gpx="' + i + '">⬇ GPX</button><button class="del" data-del="' + i + '">🗑</button></div></div></div>').join('')
       : '<div class="note" style="margin:0 2px">Henüz kayıtlı rotan yok. Yukarıdan sürüş kaydını başlat.</div>';
     $$('#routesList [data-show]').forEach((b) => b.onclick = () => showRoute(routesList()[+b.dataset.show]));
+    $$('#routesList [data-film]').forEach((b) => b.onclick = () => filmOpen(routesList()[+b.dataset.film]));
     $$('#routesList [data-gpx]').forEach((b) => b.onclick = () => gpx(routesList()[+b.dataset.gpx]));
     $$('#routesList [data-del]').forEach((b) => b.onclick = () => { const l = routesList(); l.splice(+b.dataset.del, 1); store.set('routes', l); renderRoutes(); renderLcd(); });
   }
@@ -2495,7 +2496,7 @@ function renderGuide() {
     $('#naviTop').classList.toggle('warn', off > 80);
     if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 10000) nvReroute(p); } else NV.off = 0;
   }
-  // 1.4.44: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
+  // 1.4.45: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
   async function fetchRouteJson(q) {
     const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
     let last = null;
@@ -3105,7 +3106,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.44'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.45'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3141,9 +3142,9 @@ function renderGuide() {
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
     return 'P-' + Array.from(d.slice(0, 5)).map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join('');
   }
-  // 1.4.44: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
+  // 1.4.45: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
   const nudgeAt = {};
-  // 1.4.44: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
+  // 1.4.45: dürtülünce ekranda büyük uyarı + bip sesi (kapatılana kadar durur)
   function nudgeAlert(name) {
     try {
       const old = document.getElementById('nudgeBox'); if (old) old.remove();
@@ -3552,6 +3553,149 @@ function renderGuide() {
   };
   renderAccount();
   if (store.get('rooms', []).length && Date.now() - store.get('lastBackup', 0) > 86400000) { store.set('lastBackup', Date.now()); backupSoon(); }
+
+  // ------------------------------------------------------------ 1.4.45 · rota videosu (kayıtlı sürüşü videoya çevir)
+  const FILM = { raf: 0, rec: null, url: '', blob: null };
+  function filmClose() {
+    cancelAnimationFrame(FILM.raf);
+    try { if (FILM.rec && FILM.rec.state !== 'inactive') FILM.rec.stop(); } catch (e) {}
+    FILM.rec = null; if (FILM.url) { try { URL.revokeObjectURL(FILM.url); } catch (e) {} } FILM.url = ''; FILM.blob = null;
+    const o = $('#filmOv'); if (o) o.remove();
+    try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {}
+  }
+  function filmList() {
+    const rs = routesList();
+    if (!rs.length) { toast('Önce Rotalar sayfasından bir sürüş kaydet.', 4500); return; }
+    filmClose();
+    const o = document.createElement('div'); o.id = 'filmOv';
+    o.innerHTML = '<div class="fbar"><b>🎬 Hangi sürüş?</b><button class="fbtn" id="fClose">Kapat</button></div><div class="flist">' + rs.map((r, i) =>
+      '<button class="fitem" data-i="' + i + '"><b>' + esc(new Date(r.at).toLocaleString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric', hour: '2-digit', minute: '2-digit' })) + '</b><small>' + r.km.toFixed(1).replace('.', ',') + ' km · ' + fmtDur(r.ms) + '</small></button>').join('') + '</div>';
+    document.body.appendChild(o);
+    $('#fClose').onclick = filmClose;
+    o.querySelectorAll('[data-i]').forEach((b) => b.onclick = () => filmOpen(rs[+b.dataset.i]));
+  }
+  function filmOpen(r) {
+    filmClose();
+    const W = 540, H = 960;
+    const o = document.createElement('div'); o.id = 'filmOv';
+    o.innerHTML = '<div class="fbar"><b>🎬 Rota videosu</b><button class="fbtn" id="fClose">Kapat</button></div><div class="fcv"><canvas id="fCv" width="' + W + '" height="' + H + '"></canvas></div>' +
+      '<div class="fact"><button class="fbtn" id="fPlay">⏸ Durdur</button><button class="fbtn" id="fFull">⛶ Tam ekran</button><button class="fbtn am" id="fSave">🎬 Video kaydet</button></div>';
+    document.body.appendChild(o);
+    $('#fClose').onclick = filmClose;
+    const cv = $('#fCv'), g = cv.getContext('2d');
+    const pts = r.pts.map((p) => ({ lat: p[0], lon: p[1], t: p[2] }));
+    // web mercator piksel
+    const mx = (lon, z) => (lon + 180) / 360 * 256 * Math.pow(2, z);
+    const my = (lat, z) => { const s = Math.sin(lat * Math.PI / 180); return (0.5 - Math.log((1 + s) / (1 - s)) / (4 * Math.PI)) * 256 * Math.pow(2, z); };
+    const la = pts.map((p) => p.lat), lo = pts.map((p) => p.lon);
+    const bb = { n: Math.max.apply(null, la), s: Math.min.apply(null, la), e: Math.max.apply(null, lo), w: Math.min.apply(null, lo) };
+    let z = 16;
+    for (; z > 3; z--) { if (mx(bb.e, z) - mx(bb.w, z) <= W * 0.78 && my(bb.s, z) - my(bb.n, z) <= H * 0.50) break; }
+    const cx = (mx(bb.e, z) + mx(bb.w, z)) / 2, cy = (my(bb.s, z) + my(bb.n, z)) / 2 + 20;
+    const ox = cx - W / 2, oy = cy - H / 2;
+    const XY = pts.map((p) => [mx(p.lon, z) - ox, my(p.lat, z) - oy]);
+    // birikimli mesafe (m)
+    const hav = (a, b) => { const R = 6371000, d2r = Math.PI / 180, dl = (b.lat - a.lat) * d2r, dn = (b.lon - a.lon) * d2r, x = Math.sin(dl / 2) ** 2 + Math.cos(a.lat * d2r) * Math.cos(b.lat * d2r) * Math.sin(dn / 2) ** 2; return 2 * R * Math.asin(Math.sqrt(x)); };
+    const cum = [0]; for (let i = 1; i < pts.length; i++) cum.push(cum[i - 1] + hav(pts[i - 1], pts[i]));
+    const total = cum[cum.length - 1] || 1;
+    const totalMs = Math.max(1, r.ms);
+    const DUR = Math.max(9000, Math.min(22000, 7000 + (r.km || total / 1000) * 90));
+    // harita parçaları
+    const base = document.createElement('canvas'); base.width = W; base.height = H; const bg = base.getContext('2d');
+    bg.fillStyle = '#e8e4da'; bg.fillRect(0, 0, W, H);
+    let tilesOk = false;
+    const tx0 = Math.floor(ox / 256), tx1 = Math.floor((ox + W) / 256), ty0 = Math.floor(oy / 256), ty1 = Math.floor((oy + H) / 256), n = Math.pow(2, z);
+    const jobs = [];
+    for (let tx = tx0; tx <= tx1; tx++) for (let ty = ty0; ty <= ty1; ty++) {
+      if (ty < 0 || ty >= n) continue;
+      jobs.push(new Promise((ok) => {
+        const im = new Image(); im.crossOrigin = 'anonymous';
+        im.onload = () => { bg.drawImage(im, tx * 256 - ox, ty * 256 - oy); tilesOk = true; ok(); };
+        im.onerror = () => ok();
+        im.src = 'https://tile.openstreetmap.org/' + z + '/' + (((tx % n) + n) % n) + '/' + ty + '.png';
+      }));
+    }
+    let t0 = 0, playing = true, pos = 0, recording = false, ready = false;
+    const fmtT = (ms) => fmtDur(ms);
+    function draw(p) {
+      g.drawImage(base, 0, 0);
+      g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(0, 0, W, H);
+      g.lineCap = 'round'; g.lineJoin = 'round';
+      g.beginPath(); XY.forEach((q, i) => i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]));
+      g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 9; g.stroke();
+      g.strokeStyle = 'rgba(60,60,70,.9)'; g.lineWidth = 5; g.stroke();
+      const want = total * p; let k = 1; while (k < cum.length - 1 && cum[k] < want) k++;
+      const seg = cum[k] - cum[k - 1] || 1, f = Math.min(1, Math.max(0, (want - cum[k - 1]) / seg));
+      const px = XY[k - 1][0] + (XY[k][0] - XY[k - 1][0]) * f, py = XY[k - 1][1] + (XY[k][1] - XY[k - 1][1]) * f;
+      g.beginPath(); for (let i = 0; i < k; i++) i ? g.lineTo(XY[i][0], XY[i][1]) : g.moveTo(XY[0][0], XY[0][1]); g.lineTo(px, py);
+      g.strokeStyle = '#ff7a00'; g.lineWidth = 7; g.stroke();
+      g.beginPath(); g.arc(XY[0][0], XY[0][1], 9, 0, 7); g.fillStyle = '#25c36b'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 3; g.stroke();
+      g.beginPath(); g.arc(px, py, 13, 0, 7); g.fillStyle = '#ff7a00'; g.fill(); g.strokeStyle = '#fff'; g.lineWidth = 4; g.stroke();
+      // hız (iki nokta arası)
+      const a = pts[k - 1], b = pts[k]; const dt = Math.max(1, (b.t - a.t) / 1000);
+      let kmh = Math.min(r.max || 300, hav(a, b) / dt * 3.6); if (!isFinite(kmh)) kmh = 0;
+      // üst bilgi
+      g.fillStyle = 'rgba(10,10,12,.78)'; g.fillRect(0, 0, W, 150);
+      g.fillStyle = '#ff7a00'; g.font = '900 30px sans-serif'; g.textAlign = 'left'; g.fillText('MOTOLINK', 28, 52);
+      g.fillStyle = '#fff'; g.font = '700 22px sans-serif'; g.fillText(new Date(r.at).toLocaleDateString('tr-TR', { day: 'numeric', month: 'long', year: 'numeric' }), 28, 88);
+      g.textAlign = 'right'; g.fillStyle = '#fff'; g.font = '900 54px sans-serif'; g.fillText((want / 1000).toFixed(1).replace('.', ',') + ' km', W - 28, 70);
+      g.font = '700 22px sans-serif'; g.fillStyle = '#c9ccd2'; g.fillText(fmtT(totalMs * p) + ' · ' + Math.round(kmh) + ' km/s', W - 28, 108);
+      // alt bilgi
+      g.fillStyle = 'rgba(10,10,12,.78)'; g.fillRect(0, H - 120, W, 120);
+      g.textAlign = 'center'; g.fillStyle = '#fff'; g.font = '800 26px sans-serif';
+      g.fillText('Toplam ' + (r.km || total / 1000).toFixed(1).replace('.', ',') + ' km · ' + fmtT(totalMs) + ' · en yüksek ' + Math.round(r.max || 0) + ' km/s', W / 2, H - 62);
+      g.font = '600 16px sans-serif'; g.fillStyle = '#9aa0a8'; g.fillText('© OpenStreetMap · MotoLink', W / 2, H - 28);
+    }
+    function frame(ts) {
+      if (!document.getElementById('filmOv')) return;
+      if (ready) {
+        if (!t0) t0 = ts;
+        if (playing) pos = (ts - t0) / DUR;
+        const hold = 1.18;
+        if (pos > hold) { if (recording) { stopRec(); } else { t0 = ts; pos = 0; } }
+        draw(Math.min(1, Math.max(0, pos)));
+      }
+      FILM.raf = requestAnimationFrame(frame);
+    }
+    function stopRec() { recording = false; try { FILM.rec && FILM.rec.state !== 'inactive' && FILM.rec.stop(); } catch (e) {} }
+    $('#fPlay').onclick = () => { playing = !playing; $('#fPlay').textContent = playing ? '⏸ Durdur' : '▶ Oynat'; if (playing) t0 = performance.now() - pos * DUR; };
+    $('#fFull').onclick = () => {
+      o.classList.add('full');
+      try { if (o.requestFullscreen) o.requestFullscreen(); } catch (e) {}
+      const back = () => { o.classList.remove('full'); try { if (document.fullscreenElement) document.exitFullscreen(); } catch (e) {} };
+      o.addEventListener('click', function h() { o.removeEventListener('click', h); back(); }, { once: true });
+    };
+    document.addEventListener('fullscreenchange', function fs() { if (!document.fullscreenElement) { o.classList.remove('full'); } if (!document.getElementById('filmOv')) document.removeEventListener('fullscreenchange', fs); });
+    $('#fSave').onclick = () => {
+      if (recording) return;
+      if (!window.MediaRecorder || !cv.captureStream) { toast('Bu tarayıcı video kaydını desteklemiyor.', 5000); return; }
+      const mime = ['video/mp4;codecs=avc1', 'video/mp4', 'video/webm;codecs=vp9', 'video/webm;codecs=vp8', 'video/webm'].find((t) => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t)) || '';
+      const chunks = [];
+      try { FILM.rec = new MediaRecorder(cv.captureStream(30), mime ? { mimeType: mime, videoBitsPerSecond: 4000000 } : undefined); } catch (e) { toast('Video başlatılamadı.', 5000); return; }
+      FILM.rec.ondataavailable = (e) => { if (e.data && e.data.size) chunks.push(e.data); };
+      FILM.rec.onstop = () => {
+        const type = (FILM.rec && FILM.rec.mimeType) || mime || 'video/webm';
+        const ext = /mp4/.test(type) ? 'mp4' : 'webm';
+        FILM.blob = new Blob(chunks, { type }); FILM.url = URL.createObjectURL(FILM.blob);
+        const act = o.querySelector('.fact');
+        act.innerHTML = '<button class="fbtn am" id="fShare">📤 Paylaş / kaydet</button><button class="fbtn" id="fDl">⬇ İndir</button><button class="fbtn" id="fAgain">↺ Baştan</button>';
+        const file = new File([FILM.blob], 'MotoLink-rota-' + r.id + '.' + ext, { type });
+        $('#fShare').onclick = async () => {
+          try { if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'MotoLink rota videosu' }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+          $('#fDl').click();
+        };
+        $('#fDl').onclick = () => { const a = document.createElement('a'); a.href = FILM.url; a.download = file.name; document.body.appendChild(a); a.click(); a.remove(); };
+        $('#fAgain').onclick = () => filmOpen(r);
+        toast('🎬 Video hazır.');
+      };
+      playing = true; pos = 0; t0 = performance.now(); recording = true;
+      const sv = $('#fSave'); sv.disabled = true; sv.textContent = '● Kaydediliyor…';
+      FILM.rec.start(250);
+    };
+    Promise.all(jobs).then(() => { ready = true; t0 = 0; if (!tilesOk) toast('Harita resmi alınamadı; çizgi düz zeminde gösterilir.', 4500); });
+    FILM.raf = requestAnimationFrame(frame);
+  }
+  $('#homeVideo').onclick = filmList;
 
   // ------------------------------------------------------------ bildirimler (1.1.8)
   // iPhone: Ana Ekrana eklenmiş web uygulaması (iOS 16.4+) kapalıyken de bildirim alır (Firebase, ücretsiz).
