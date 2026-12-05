@@ -1502,12 +1502,13 @@ function renderGuide() {
       return;
     }
     const fBtn = isFriend(friendCode(id)) ? '<button class="mbtn raised" disabled>✅ Arkadaş listende</button>' : '<button class="mbtn amber" data-a="friend">👤 Arkadaş olarak ekle</button>';
-    const mBtn = '<button class="mbtn raised" data-a="msg">✉ Mesaj yaz</button>';
+    const mBtn = '<button class="mbtn raised" data-a="msg">✉ Mesaj yaz</button><button class="mbtn amber" data-a="nudge">👋 Dürt</button>';
     if (!amAdmin()) {
       sheet('<h3>' + esc(r.name) + '</h3><p>Konuşma modu: ' + MODES[r.mode] + (isAdmin(id) ? ' · oda yöneticisi' : '') + '</p>' + mBtn + fBtn + '<button class="mbtn raised" id="mx">Kapat</button>',
         (b) => {
           b.querySelector('#mx').onclick = closeSheet;
           b.querySelector('[data-a="msg"]').onclick = () => { closeSheet(); chOpen(id); };
+          b.querySelector('[data-a="nudge"]').onclick = () => { closeSheet(); nudgeSend(friendCode(id), r.name); };
           const fb = b.querySelector('[data-a="friend"]'); if (fb) fb.onclick = () => { closeSheet(); addFriendFromRoom(id, r.name); };
         });
       return;
@@ -1526,6 +1527,7 @@ function renderGuide() {
         if (a === 'x') return closeSheet();
         if (a === 'friend') { closeSheet(); addFriendFromRoom(id, r.name); return; }
         if (a === 'msg') { closeSheet(); chOpen(id); return; }
+        if (a === 'nudge') { closeSheet(); nudgeSend(friendCode(id), r.name); return; }
         if (a === 'kick') {
           sheet('<h3>' + esc(r.name) + ' odadan çıkarılsın mı?</h3><p>30 dakika boyunca geri giremez.</p><button class="mbtn danger" id="ky">🚫 Evet, odadan çıkar</button><button class="mbtn raised" id="kn">Vazgeç</button>',
             (bb) => { bb.querySelector('#kn').onclick = closeSheet; bb.querySelector('#ky').onclick = () => { closeSheet(); modKick(id, r.name); }; });
@@ -1713,7 +1715,7 @@ function renderGuide() {
     catch (e) { toast(name + '\'e çıkış komutu gönderildi; sunucu: ' + (e.message || 'ulaşılamadı')); }
   }
 
-  // ------------------------------------------------------------ sıralama ve ünvan (1.4.39)
+  // ------------------------------------------------------------ sıralama ve ünvan (1.4.40)
   // Süre (odada en az 2 kişi) ve km, mevcut 5 dakikalık "tick" isteğine eklenir: ek istek, ek kota yok.
   const LB = { sec: 0, m: 0, last: null, levels: {}, lvAt: 0, lvKey: '', lvBusy: false, show: store.get('lbShow', true) !== false };
   const LB_HOURS = [0, 10, 50, 150, 400, 1000], LB_KMS = [0, 500, 2500, 10000, 30000, 100000];
@@ -1857,7 +1859,7 @@ function renderGuide() {
     S.tickFirst = setTimeout(() => tick(0), 20000);
     S.tickTimer = setInterval(() => { S.lastTick = Date.now(); tick(5); }, 5 * 60000);
     clearInterval(S.lbTimer);
-    // 1.4.39: sıralama için süre sadece yanında en az bir kişi varken sayılır
+    // 1.4.40: sıralama için süre sadece yanında en az bir kişi varken sayılır
     S.lbTimer = setInterval(() => { if (riders().length > 1) LB.sec += 5; }, 5000);
   }
   function stopTicks() { clearTimeout(S.tickFirst); clearInterval(S.tickTimer); clearInterval(S.lbTimer); S.tickFirst = S.tickTimer = S.lbTimer = null; }
@@ -2479,7 +2481,7 @@ function renderGuide() {
     $('#naviTop').classList.toggle('warn', off > 80);
     if (off > 80) { NV.off++; if (NV.off >= 3 && !NV.rerouting && Date.now() - NV.lastRe > 10000) nvReroute(p); } else NV.off = 0;
   }
-  // 1.4.39: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
+  // 1.4.40: rota sunucuları sırayla denenir (her biri en çok 8 sn); biri çalışmazsa sıradakine geçilir
   async function fetchRouteJson(q) {
     const hosts = ['https://routing.openstreetmap.de/routed-car/route/v1/driving/', 'https://router.project-osrm.org/route/v1/driving/'];
     let last = null;
@@ -3089,7 +3091,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.39'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.40'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3125,6 +3127,17 @@ function renderGuide() {
     const d = new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(key)));
     return 'P-' + Array.from(d.slice(0, 5)).map((x) => x.toString(16).padStart(2, '0').toUpperCase()).join('');
   }
+  // 1.4.40: dürt (karşı tarafın telefonu titrer, bildirim gelir; aynı kişiye 30 sn'de bir)
+  const nudgeAt = {};
+  function nudgeSend(code, name) {
+    const now = Date.now();
+    if (nudgeAt[code] && now - nudgeAt[code] < 30000) { toast('👋 ' + name + ' az önce dürtüldü. 30 saniye bekle.'); return; }
+    nudgeAt[code] = now;
+    api({ action: 'direct', room: 'PUSH', identity: S.id, name: S.name || 'Bir sürücü', targets: [code], data: { type: 'nudge', at: now } })
+      .then((j) => toast(j && j.limited ? '👋 Çok sık dürttün, biraz bekle.' : '👋 ' + name + ' dürtüldü'))
+      .catch(() => { delete nudgeAt[code]; toast('Dürtme gönderilemedi (internet?)'); });
+    try { if (navigator.vibrate) navigator.vibrate(60); } catch (e) {}
+  }
   async function callFriend(f) {
     try {
       const room = await pairRoom(MY_CODE, f.code);
@@ -3145,21 +3158,23 @@ function renderGuide() {
         const ls = seen[f.code];
         const sub = prettyCode(f.code) + (ls ? ' · 📍 ' + new Date(ls.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '');
         return '<div class="row raised" data-f="' + i + '"><div class="av" style="background:' + colorOf(f.code) + '">' + esc(initial(f.name)) + '</div><div class="tx"><b>' + esc(f.name) + '</b><small>' + sub + '</small></div>' +
-          '<button class="x" data-call="' + i + '" aria-label="Ara" style="color:var(--green);font-size:20px">📞</button></div>';
+          '<button class="x" data-nudge="' + i + '" aria-label="Dürt" style="font-size:20px">👋</button><button class="x" data-call="' + i + '" aria-label="Ara" style="color:var(--green);font-size:20px">📞</button></div>';
       }).join('') : '<div class="note" style="margin:0 2px">Henüz arkadaş yok. Odada birinin adına dokunup "Arkadaş olarak ekle" de ya da kodunu yaz.</div>');
     box.querySelectorAll('[data-cadd]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const c = callers[+b.dataset.cadd]; const er = addFriend(c.name, c.code); toast(er || (c.name + ' arkadaşlarına eklendi.')); });
     box.querySelectorAll('[data-cdel]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const c = callers[+b.dataset.cdel]; store.set('callers', (store.get('callers', []) || []).filter((x) => x.code !== c.code)); renderFriends(); });
+    box.querySelectorAll('[data-nudge]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const f = l[+b.dataset.nudge]; nudgeSend(f.code, f.name); });
     box.querySelectorAll('[data-call]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); callFriend(l[+b.dataset.call]); });
     box.querySelectorAll('[data-f]').forEach((row) => row.onclick = () => friendMenu(l[+row.dataset.f]));
   }
   function friendMenu(f) {
     const ls = (store.get('lastSeen', {}) || {})[f.code];
     sheet('<h3>' + esc(f.name) + '</h3><p>Kodu: ' + prettyCode(f.code) + '</p>' +
-      '<button class="mbtn amber" id="fmCall">📞 Ara</button>' +
+      '<button class="mbtn amber" id="fmCall">📞 Ara</button><button class="mbtn raised" id="fmNudge">👋 Dürt</button>' +
       (ls ? '<button class="mbtn raised" id="fmLoc">📍 Son görülen konum (' + new Date(ls.at).toLocaleString('tr-TR', { hour: '2-digit', minute: '2-digit', day: 'numeric', month: 'short' }) + ')</button>' : '') +
       '<button class="mbtn danger" id="fmDel">🗑 Arkadaşlarımdan çıkar</button><button class="mbtn raised" id="fmNo">Kapat</button>', (b) => {
       b.querySelector('#fmNo').onclick = closeSheet;
       b.querySelector('#fmCall').onclick = () => { closeSheet(); callFriend(f); };
+      b.querySelector('#fmNudge').onclick = () => { closeSheet(); nudgeSend(f.code, f.name); };
       const lb = b.querySelector('#fmLoc'); if (lb) lb.onclick = () => window.open('https://maps.apple.com/?ll=' + ls.lat + ',' + ls.lon + '&q=' + encodeURIComponent(f.name), '_blank');
       b.querySelector('#fmDel').onclick = () => { closeSheet(); saveFriends(friends().filter((x) => x.code !== f.code)); };
     });
@@ -3242,6 +3257,15 @@ function renderGuide() {
         const pb = b.querySelector('#jnPerm'); if (pb) pb.onclick = () => { try { Notification.requestPermission(); } catch (e) {} };
         b.querySelector('#jnOk').onclick = async () => { closeSheet(); if (S.room) await leaveRoom(true); joinRoom(ev.room, saved.pw || ''); };
       });
+    } else if (ev.type === 'nudge') {
+      noteCaller('👋 Seni dürttü');
+      try { if (navigator.vibrate) navigator.vibrate([350, 150, 350, 150, 600]); } catch (e) {}
+      toast('👋 ' + name + ' seni dürttü', 7000);
+      try {
+        if ('Notification' in window && Notification.permission === 'granted' && navigator.serviceWorker && document.visibilityState !== 'visible') {
+          navigator.serviceWorker.ready.then((reg) => reg.showNotification('👋 ' + name + ' seni dürttü', { body: 'Dokun, MotoLink açılsın', tag: 'nudge-' + code, icon: 'img/icon-192.png', vibrate: [350, 150, 350, 150, 600] })).catch(() => {});
+        }
+      } catch (e) {}
     } else if (ev.type === 'friendreq') {
       noteCaller('👋 Seni arkadaş olarak ekledi');
       if (!f) toast('👋 ' + name + ' seni arkadaş olarak ekledi. Ana sayfadan sen de ekle.', 6000);
