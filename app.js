@@ -54,7 +54,9 @@ function renderGuide() {
       if (!body || body.classList.contains('hidden') || !st || !body.clientHeight) return;
       if (document.body.classList.contains('land')) {
         // yatay: sahne sağ sütunda; sütunun hem enine hem boyuna sığar (1224×750 oranı)
-        const cw = (body.clientWidth - 12) * 0.52, ch = body.clientHeight - 4;
+        const cw = (body.clientWidth - 12) * (1 / 2.05);
+        let used = 0; ['.panel.modes', '.pbar2', '#audioUnlock', '#radioBar', '.rscroll'].forEach((q) => { const e = body.querySelector(q); if (e && e.offsetHeight) used += e.offsetHeight + 6; });
+        const ch = body.clientHeight - used - 4;
         const sw = Math.max(120, Math.min(cw, ch * 1224 / 750));
         st.style.width = Math.round(sw) + 'px'; st.style.marginLeft = 'auto'; st.style.marginRight = 'auto';
         fitKnob(); return;
