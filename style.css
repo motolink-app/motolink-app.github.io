@@ -871,3 +871,13 @@ body.land #people .ptt2{grid-column:2;grid-row:2;padding:10px}
 body.land #people .panel.modes{grid-column:2;grid-row:3;margin:0}
 body.land #people #riders{grid-column:2;grid-row:4;min-height:0;overflow-y:auto}
 body.land #people > p.small{grid-column:2;grid-row:5;margin:0;font-size:12px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+
+/* 1.4.53: fotoğraf seçimi: ÇEK / GALERİDEN SEÇ */
+.ppick{position:fixed;inset:0;z-index:1200;background:rgba(0,0,0,.55);display:flex;align-items:flex-end;justify-content:center;padding:12px 12px calc(14px + var(--safeB,0px))}
+.ppbox{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:22px;background:linear-gradient(#2f3035,#1c1d20);border:1px solid #0c0c0d;box-shadow:0 10px 30px rgba(0,0,0,.6)}
+.ppbox b{color:#fff;font-size:18px;text-align:center}
+.ppbtn{display:flex;flex-direction:column;align-items:center;gap:2px;width:100%;padding:16px 10px;border-radius:16px;font:inherit;font-weight:900;font-size:20px;color:#fff;border:1px solid #0c0c0d}
+.ppbtn small{font-weight:600;font-size:13px;opacity:.85}
+.ppbtn.amber{background:linear-gradient(#ffa14a,#f2761c 55%,#d2560a)}
+.ppbtn.raised{background:linear-gradient(#4a4c53,#26272b)}
+.ppno{background:none;border:0;color:#cfd2d8;font:inherit;font-size:16px;padding:8px}

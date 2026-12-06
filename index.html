@@ -135,7 +135,7 @@
           <button id="shareBtn" class="rbtn raised" aria-label="Davet et">⤴</button>
         </div>
 
-        <input type="file" id="photoIn" accept="image/*" hidden>
+        <input type="file" id="photoIn" accept="image/*" hidden><input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
 
         <div class="bezel-lcd rlcd"><div class="lcdx rl2">
           <div class="lrow" id="rlTop"><span id="rlStatus">ODA KODU</span><button id="lcdToggle2" class="ltog" aria-label="Ekran rengi"><i class="g"></i><i class="o"></i><i class="r"></i></button><span id="rlRec" class="lrec hidden">● KAYIT</span><span class="lsig"><i class="bars"><u></u><u></u><u></u><u></u></i> ANA · <span id="rlLock"></span>👥 <span id="rlPpl">1/50</span></span></div>
@@ -366,6 +366,7 @@
   <div id="riders" class="list pplist"></div>
   <p class="small">Dokun: menü (✉ mesaj yaz · arkadaş ekle · yönetici işlemleri)</p>
 </div>
+<div id="photoPick" class="ppick hidden"><div class="ppbox"><b>📷 Fotoğraf gönder</b><button id="ppCam" class="ppbtn amber">📸 ÇEK<small>kamerayı aç, şimdi çek</small></button><button id="ppGal" class="ppbtn raised">🖼 GALERİDEN SEÇ<small>çekilmiş bir fotoğraf</small></button><button id="ppNo" class="ppno">Vazgeç</button></div></div>
 <div id="chatBanner" class="cbanner hidden"><span class="cbi" id="cbIcon">💬</span><div class="cbt"><b id="cbName"></b><span id="cbText"></span></div><span class="cbg">›</span></div>
 <div id="pcard" class="pcard hidden"></div>
 <div id="busy" class="busy hidden"><div class="spin"></div><span id="busyText">Bağlanıyor…</span></div>

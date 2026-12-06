@@ -3415,13 +3415,24 @@ function renderGuide() {
       };
     });
   }
-  $('#chatPhoto').onclick = () => $('#photoBtn').click();
+  // 1.4.53: fotoğraf: ÇEK (kamera) ya da GALERİDEN SEÇ
+  function photoReady() {
+    if (!S.room) { toast('Fotoğraf göndermek için odada olmalısın.'); return false; }
+    if (PH.sending != null) { toast('Bir önceki fotoğraf hâlâ gönderiliyor.'); return false; }
+    return true;
+  }
+  $('#chatPhoto').onclick = () => { if (photoReady()) $('#photoPick').classList.remove('hidden'); };
+  $('#ppNo').onclick = () => $('#photoPick').classList.add('hidden');
+  $('#photoPick').onclick = (e) => { if (e.target.id === 'photoPick') $('#photoPick').classList.add('hidden'); };
+  $('#ppCam').onclick = () => { $('#photoPick').classList.add('hidden'); $('#photoCam').value = ''; $('#photoCam').click(); };
+  $('#ppGal').onclick = () => { $('#photoPick').classList.add('hidden'); $('#photoIn').value = ''; $('#photoIn').click(); };
   $('#chatLoc').onclick = chSendLoc;
   $('#photoBtn').onclick = () => {
     if (!S.room) { toast('Fotoğraf göndermek için odada olmalısın.'); return; }
     if (PH.sending != null) { toast('Bir önceki fotoğraf hâlâ gönderiliyor.'); return; }
     $('#photoIn').value = ''; $('#photoIn').click();
   };
+  $('#photoCam').onchange = (e) => $('#photoIn').onchange(e);
   $('#photoIn').onchange = async (e) => {
     const f = e.target.files && e.target.files[0]; if (!f || !S.room) return;
     try {
