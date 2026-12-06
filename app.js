@@ -26,6 +26,14 @@ function renderGuide() {
       // 1.4.17: iPhone ana ekran uygulamasında sayfa sadece innerHeight kadarını çizebilir (örn. 852 / ekran 896).
       // Daha uzun yapınca alt tuşlar kesiliyordu. Artık TAM innerHeight kullanılır; kalan şerit tuş çubuğuyla aynı renkte boyanır.
       const h = window.innerHeight || document.documentElement.clientHeight || 0;
+      // 1.4.49: yan çevrilince Android'deki gibi yatay düzen (solda menü şeridi, sağda logo · S.O.S · oda tuşu)
+      const w = window.innerWidth || document.documentElement.clientWidth || 0;
+      const land = w > h && h > 0;
+      if (document.body && document.body.classList.contains('land') !== land) {
+        document.body.classList.toggle('land', land);
+        setTimeout(() => { try { fitKnob(); fitRoom(); } catch (e) {} }, 60);
+        setTimeout(() => { try { fitKnob(); fitRoom(); if (window.__map && window.__map.invalidateSize) window.__map.invalidateSize(); } catch (e) {} }, 400);
+      }
       document.documentElement.style.setProperty('--appH', h + 'px');
       document.documentElement.style.setProperty('--fullH', h + 'px');
       const standalone = window.navigator.standalone === true || (window.matchMedia && matchMedia('(display-mode: standalone)').matches);
@@ -44,6 +52,13 @@ function renderGuide() {
     try {
       const body = document.getElementById('roomBody'), st = document.querySelector('.stage');
       if (!body || body.classList.contains('hidden') || !st || !body.clientHeight) return;
+      if (document.body.classList.contains('land')) {
+        // yatay: sahne sağ sütunda; sütunun hem enine hem boyuna sığar (1224×750 oranı)
+        const cw = (body.clientWidth - 12) * 0.52, ch = body.clientHeight - 4;
+        const sw = Math.max(120, Math.min(cw, ch * 1224 / 750));
+        st.style.width = Math.round(sw) + 'px'; st.style.marginLeft = 'auto'; st.style.marginRight = 'auto';
+        fitKnob(); return;
+      }
       const full = body.clientWidth;
       st.style.width = full + 'px'; st.style.marginLeft = 'auto'; st.style.marginRight = 'auto';
       const over = body.scrollHeight - body.clientHeight;
@@ -1934,6 +1949,7 @@ function renderGuide() {
   function initMap() {
     if (!map) {
       map = L.map('map', { zoomControl: false, attributionControl: true }).setView([39.0, 35.0], 6);
+      window.__map = map;
       L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { maxZoom: 19, attribution: '© OpenStreetMap' }).addTo(map);
       const h = new Date().getHours();
       if (h >= 19 || h < 7) $('#map').classList.add('night');
