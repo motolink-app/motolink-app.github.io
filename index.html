@@ -14,7 +14,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="style.css?v=1.4.53">
+<link rel="stylesheet" href="style.css?v=1.4.54">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wdth,wght@62.5..100,700..900&display=swap" rel="stylesheet">
 </head>
@@ -32,7 +32,7 @@
     <section id="p-home" class="page on">
       <!-- 1.2.0: Metal Konsol ekranı (üç renk: yeşil · retro zeytin · kırmızı) -->
       <div class="bezel-lcd"><div id="homeLcd" class="lcdx">
-        <div class="lrow"><span id="lStatus">MOTOLINK · HAZIR</span><button id="lcdToggle" class="ltog" aria-label="Ekran rengi"><i class="g"></i><i class="o"></i><i class="r"></i></button><span id="lDate">—</span></div>
+        <div class="lrow"><button class="odBtn" data-od="1" aria-label="Odalarım">☰ ODALAR</button><span id="lStatus" style="display:none">MOTOLINK · HAZIR</span><button id="lcdToggle" class="ltog" aria-label="Ekran rengi"><i class="g"></i><i class="o"></i><i class="r"></i></button><span id="lDate">—</span></div>
         <h1 id="greet" class="greet">MERHABA</h1>
         <div id="lRoom" class="lbox"><div class="tx"><small id="lRoomTag">SON ODA</small><b id="lRoomName">—</b></div><button id="lRoomGo" class="lkey">▶<small>GİR</small></button></div>
         <div class="lrow foot"><span id="lFriends">0 ARKADAŞ</span><span id="lCode">KOD —</span><span id="lClock">--:--</span></div>
@@ -138,7 +138,7 @@
         <input type="file" id="photoIn" accept="image/*" hidden><input type="file" id="photoCam" accept="image/*" capture="environment" hidden>
 
         <div class="bezel-lcd rlcd"><div class="lcdx rl2">
-          <div class="lrow" id="rlTop"><span id="rlStatus">ODA KODU</span><button id="lcdToggle2" class="ltog" aria-label="Ekran rengi"><i class="g"></i><i class="o"></i><i class="r"></i></button><span id="rlRec" class="lrec hidden">● KAYIT</span><span class="lsig"><i class="bars"><u></u><u></u><u></u><u></u></i> ANA · <span id="rlLock"></span>👥 <span id="rlPpl">1/50</span></span></div>
+          <div class="lrow" id="rlTop"><button class="odBtn" data-od="1" aria-label="Odalarım">☰ ODALAR</button><span id="rlStatus" style="display:none">ODA KODU</span><button id="lcdToggle2" class="ltog" aria-label="Ekran rengi"><i class="g"></i><i class="o"></i><i class="r"></i></button><span id="rlRec" class="lrec hidden">● KAYIT</span><span class="lsig"><i class="bars"><u></u><u></u><u></u><u></u></i> ANA · <span id="rlLock"></span>👥 <span id="rlPpl">1/50</span></span></div>
           <div class="rtitle">
             <div id="rLogo2" class="rlogo2">M</div>
             <div class="rtt"><h1 id="rlName" class="greet">ODA</h1><small id="rlCount">0 SÜRÜCÜ</small></div>
@@ -260,7 +260,7 @@
 
     <!-- 5 · AYARLAR -->
     <section id="p-set" class="page">
-      <div class="verbox raised"><b id="verBig">web 1.4.53</b><small id="verFit"></small></div>
+      <div class="verbox raised"><b id="verBig">web 1.4.54</b><small id="verFit"></small></div>
       <div class="sec raised">
         <h4>Görünüm</h4>
         <div class="small">Uygulamanın rengi. Düğmelerin yeri değişmez.</div>
@@ -374,7 +374,7 @@
 <script src="lib/livekit-client.umd.js"></script>
 <script src="lib/leaflet.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="config.js?v=1.4.53"></script>
-<script src="app.js?v=1.4.53"></script>
+<script src="config.js?v=1.4.54"></script>
+<script src="app.js?v=1.4.54"></script>
 </body>
 </html>
