@@ -1604,21 +1604,21 @@ function renderGuide() {
   async function showRoomsPicker() {
     const rooms = (store.get('rooms', []) || []).slice(0, 20);
     if (!rooms.length) { toast('Henüz kayıtlı odan yok.'); return; }
-    let live = true;
+    let live = true, failed = false;
     const draw = (who) => {
       const known = !!who;
       const rows = rooms.map((r, i) => {
         const here = !!S.room && r.code === S.code;
         const names = (who && who[r.code]) || [];
-        const empty = known && !names.length && !here;
+        const empty = known && !failed && !names.length && !here;
         const tag = here ? '✓ buradasın' : !known ? '…' : empty ? 'boş' : '👥 ' + names.length;
-        return '<button class="odRow' + (here ? ' here' : '') + (empty ? ' off' : '') + '" data-c="' + esc(r.code) + '"' + (here || empty || !known ? ' disabled' : '') + '><div class="t"><span>' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(r.name || r.code) + '</span><span>' + tag + '</span></div>' +
+        return '<button class="odRow' + (here ? ' here' : '') + (empty ? ' off' : '') + '" data-c="' + esc(r.code) + '"' + (here || !known ? ' disabled' : '') + '><div class="t"><span>' + String(i + 1).padStart(2, '0') + '</span><span>' + esc(r.name || r.code) + '</span><span>' + tag + '</span></div>' +
           (names.length ? '<small>' + esc(names.join(', ')) + '</small>' : '') +
-          (empty ? '<small>Odada kimse yok · geçiş kapalı</small>' : (!here && known ? '<small>Dokun: bu odaya gir</small>' : '')) + '</button>';
+          (empty ? '<small>Odada kimse yok · dokunursan sorar</small>' : (!here && known ? '<small>Dokun: bu odaya gir</small>' : '')) + '</button>';
       }).join('');
       sheet('<h3>Odalar (' + rooms.length + ')</h3>' + (known ? '' : '<p class="small">Odalardaki kişiler yükleniyor…</p>') + '<div style="max-height:60vh;overflow:auto">' + rows + '</div><button class="mbtn raised" data-a="x">Kapat</button>', (b) => {
         b.querySelector('[data-a="x"]').onclick = () => { live = false; closeSheet(); };
-        b.querySelectorAll('.odRow:not([disabled])').forEach((el) => { el.onclick = () => { live = false; closeSheet(); joinRoom(el.dataset.c); }; });
+        b.querySelectorAll('.odRow:not([disabled])').forEach((el) => { el.onclick = () => { if (el.classList.contains('off') && !confirm('Bu odada şu an kimse yok. Yine de girmek istiyor musun?')) return; live = false; closeSheet(); joinRoom(el.dataset.c); }; });
       });
     };
     draw(null);
@@ -1626,8 +1626,8 @@ function renderGuide() {
       try {
         const m = await api({ action: 'members', room: rooms[0].code, identity: MY_CODE, rooms: rooms.map((r) => r.code) });
         if (!live || $('#sheet').classList.contains('hidden')) break;
-        draw(m.members || {});
-      } catch (e) { if (live) draw({}); }
+        failed = false; draw(m.members || {});
+      } catch (e) { failed = true; if (live) draw({}); }
       await new Promise((r) => setTimeout(r, 8000));
     }
   }
@@ -3160,7 +3160,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.54'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.55'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
