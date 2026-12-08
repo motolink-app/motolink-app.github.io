@@ -1618,7 +1618,7 @@ function renderGuide() {
       }).join('');
       sheet('<h3>Odalar (' + rooms.length + ')</h3>' + (known ? '' : '<p class="small">Odalardaki kişiler yükleniyor…</p>') + '<div style="max-height:60vh;overflow:auto">' + rows + '</div><button class="mbtn raised" data-a="x">Kapat</button>', (b) => {
         b.querySelector('[data-a="x"]').onclick = () => { live = false; closeSheet(); };
-        b.querySelectorAll('.odRow:not([disabled])').forEach((el) => { el.onclick = () => { if (el.classList.contains('off') && !confirm('Bu odada şu an kimse yok. Yine de girmek istiyor musun?')) return; live = false; closeSheet(); joinRoom(el.dataset.c); }; });
+        b.querySelectorAll('.odRow:not([disabled])').forEach((el) => { el.onclick = () => { if (el.classList.contains('off') && !confirm('Odada kimse yok, yine de girilsin mi?')) return; live = false; closeSheet(); joinRoom(el.dataset.c); }; });
       });
     };
     draw(null);
@@ -3160,7 +3160,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.55'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.56'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
