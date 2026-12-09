@@ -289,10 +289,14 @@ function renderGuide() {
   }
   // 1.4.35: Görünüm teması (Metal Konsol koyu · Metal Aydınlık açık)
   function applyTheme() {
-    const light = store.get('theme', 'dark') === 'light';
+    const th = store.get('theme', 'dark');
+    const light = th === 'light', modern = th === 'moddark' || th === 'modlight';
     document.body.classList.toggle('th-light', light);
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', light ? '#cdd3da' : '#111214');
-    document.querySelectorAll('#themeRow .sw').forEach((b) => b.classList.toggle('on', (b.dataset.th === 'light') === light));
+    document.body.classList.toggle('th-modern', modern);
+    document.body.classList.toggle('th-moddark', th === 'moddark');
+    document.body.classList.toggle('th-modlight', th === 'modlight');
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', th === 'moddark' ? '#0d1014' : th === 'modlight' ? '#f3f4f7' : light ? '#cdd3da' : '#111214');
+    document.querySelectorAll('#themeRow .sw').forEach((b) => b.classList.toggle('on', b.dataset.th === (['light', 'moddark', 'modlight'].includes(th) ? th : 'dark')));
   }
   applyTheme();
   document.querySelectorAll('#themeRow .sw').forEach((b) => { b.onclick = () => { store.set('theme', b.dataset.th); applyTheme(); }; });
@@ -3160,7 +3164,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.56'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.57'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {

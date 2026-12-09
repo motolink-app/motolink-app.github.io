@@ -891,3 +891,76 @@ body.land #people > p.small{grid-column:2;grid-row:5;margin:0;font-size:12px;whi
 .odRow .t{display:flex;align-items:center;gap:8px;font-weight:900}
 .odRow .t span:nth-child(2){flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .odRow small{display:block;margin-top:3px;font-weight:500}
+
+/* ===== web 1.4.57: Modern Koyu / Modern Açık (Android 0.9.179 ile aynı: düz tasarım, yerleşim aynı) ===== */
+body.th-modern{--mc:#171b22;--mr:#1f242d;--ml:#2a303a;--mon:#1a0c00;
+ --bg1:#0d1014;--bg2:#0d1014;--bg3:#0d1014;--text:#f2f4f7;--soft:#98a1ae;--amber:#ff7a1a;--green:#2ecf7a;--neon:#2ecf7a;--red:#ff4d45;--lcd:#2ecf7a}
+body.th-modlight{--mc:#ffffff;--mr:#e7eaf0;--ml:#d4d9e1;--mon:#ffffff;
+ --bg1:#f3f4f7;--bg2:#f3f4f7;--bg3:#f3f4f7;--text:#14181f;--soft:#6b7482;--amber:#f26a0a;--green:#18a85e;--neon:#18a85e;--red:#e5372f;--lcd:#14181f}
+body.th-modern,body.th-modern html{background:var(--bg1);color:var(--text)}
+html:has(body.th-moddark){background:#0d1014}
+html:has(body.th-modlight){background:#f3f4f7}
+body.th-modern #app{background:var(--bg1)}
+body.th-modern .raised,body.th-modern .inset{background:var(--mc);border:1px solid var(--ml);box-shadow:none;border-radius:14px}
+body.th-modern .inset{background:var(--mr)}
+body.th-modern .note{color:var(--soft)}
+body.th-modern .sw{background:var(--mr);border:1px solid var(--ml);box-shadow:none;color:var(--text);text-shadow:none;border-radius:12px}
+body.th-modern .sw.on{background:var(--amber);border-color:var(--amber);color:var(--mon);box-shadow:none}
+body.th-modern .sw.on::before{content:none}
+body.th-modern .sw.c-green.on{background:var(--green);border-color:var(--green);color:#04180d;box-shadow:none}
+body.th-modern .sw.c-orange.on{background:var(--amber);border-color:var(--amber);color:var(--mon);box-shadow:none}
+body.th-modern .sw.c-red.on{background:var(--red);border-color:var(--red);color:#fff;box-shadow:none}
+/* LCD */
+body.th-modern:not(.lcd-olive):not(.lcd-red){--lcd-bg1:var(--mc);--lcd-bg2:var(--mc);--lcd-ink:var(--lcd);--lcd-glow:transparent;--lcd-key:var(--mr);--lcd-keyink:var(--text);--lcd-line:var(--ml)}
+body.th-modern .bezel-lcd{background:var(--ml);border-radius:18px;box-shadow:none}
+body.th-modern .lcdx{box-shadow:none;border-radius:16px}
+body.th-modern .lcdx::after{display:none}
+body.th-modern .lcdbox{background:var(--mc);border:1px solid var(--ml);box-shadow:none}
+body.th-modern .g,body.th-modern .codebig{text-shadow:none}
+body.th-modern:not(.lcd-olive):not(.lcd-red) .lkey{background:var(--mr);color:var(--text);box-shadow:none;border:1px solid var(--ml)}
+body.th-modern .ltog{display:none}
+/* alt menü */
+body.th-modern .nav,body.th-modern.land .nav{background:var(--mc)!important;border-top:1px solid var(--ml);border-right:0}
+body.th-modern.land .nav{border-right:1px solid var(--ml);border-top:0}
+body.th-modern .nav::after{background:var(--mc)}
+body.th-modern .nav .it,body.th-modern .nav .it.on{background-image:none;background:transparent;text-shadow:none;color:var(--soft)}
+body.th-modern .nav .it .btn,body.th-modern .nav .it .btn svg{color:var(--soft);filter:none}
+body.th-modern .nav .it.on,body.th-modern .nav .it.on .btn{color:var(--amber)}
+body.th-modern .nav .it.on .btn svg{filter:none}
+/* ana sayfa */
+body.th-modern .tile.oda,body.th-modern .tile.kod{background:var(--mc);border:1px solid var(--ml);border-radius:18px;color:var(--text)}
+body.th-modern .tile.oda{background:var(--amber);border-color:var(--amber);color:var(--mon)}
+body.th-modern .tile.oda .ti{color:var(--mon)}
+body.th-modern .tile.kod .ti{color:var(--green)}
+body.th-modern .tile.oda svg,body.th-modern .tile.kod svg{filter:none}
+body.th-modern .panel.modes{background:var(--mc);border:1px solid var(--ml);border-radius:16px}
+body.th-modern .modes .sw{background:var(--mr);border:1px solid var(--ml);color:var(--text);text-shadow:none;border-radius:12px}
+body.th-modern .modes .sw.on{background:var(--amber);border-color:var(--amber);color:var(--mon)}
+body.th-modern .modes .sw.on.c-green{background:var(--green);border-color:var(--green);color:#04180d}
+body.th-modern .modes .sw.on.c-orange{background:var(--amber);border-color:var(--amber);color:var(--mon)}
+body.th-modern .modes .sw.on.c-red{background:var(--red);border-color:var(--red);color:#fff}
+/* bas-konuş */
+body.th-modern .stage{background:none}
+body.th-modern .stage .knobbig,body.th-modern .stage .knobbig.on,body.th-modern .stage .knobbig.live.on{background:var(--amber);border:0;box-shadow:none;color:var(--mon);text-shadow:none}
+body.th-modern .stage .knobbig b,body.th-modern .stage .knobbig.on b,body.th-modern .stage .knobbig.live.on b{color:var(--mon);text-shadow:none}
+body.th-modern .stage .knobbig #pttHint,body.th-modern .stage .knobbig.on #pttHint{color:var(--mon);opacity:.8}
+body.th-modern .stage .knobbig.on{background:var(--green)}
+body.th-modern .stage .knobbig.live.on{background:var(--red)}
+body.th-modern .stage .knobbig.live.on b,body.th-modern .stage .knobbig.live.on #pttHint{color:#fff}
+body.th-modern .stage .knobbig.rx:not(.on){box-shadow:inset 0 0 0 4px var(--green)}
+body.th-modern .stage .wedge,body.th-modern .stage .wedge.wl,body.th-modern .stage .wedge.wr,body.th-modern .stage .wedge.wl.on,body.th-modern .stage .wedge.wr.on{background:var(--mc);border:1px solid var(--ml);color:var(--soft)}
+body.th-modern .stage .wedge.on{background:var(--amber);color:var(--mon);border-color:var(--amber)}
+body.th-modern .sos{background:var(--red);border-radius:12px;color:transparent}
+body.th-modern .join,body.th-modern .join.red{background:var(--mc);border:1px solid var(--ml);border-radius:14px;color:var(--text);text-shadow:none}
+body.th-modern .join.red{background:var(--red);border-color:var(--red);color:#fff}
+body.th-modern .vkey{border-image:none;border:1px solid var(--red);border-radius:14px;background:var(--mc);color:var(--red)}
+.thmodes{flex-wrap:wrap}.thmodes .sw{flex:1 1 45%}
+body.th-modern .ctr{background:var(--mc);border:1px solid var(--ml);box-shadow:none;color:var(--text)}
+body.th-modern .cwin{background:var(--mr);box-shadow:none}
+body.th-modern .cwin::before{display:none}
+body.th-modern .cwin small{color:var(--soft);text-shadow:none}
+body.th-modern .cwin polygon[fill="#ff2a18"]{fill:var(--amber);filter:none}
+body.th-modern .cwin polygon[fill="#3a0806"]{fill:var(--ml)}
+body.th-modern .gift2{background:var(--mc);box-shadow:none;border:1px solid var(--ml)}
+body.th-modern .gift2 p{color:var(--soft)}body.th-modern .gift2 b{color:var(--text)}
+body.th-modern .cnt-off{color:var(--soft);background:var(--mr);border-color:var(--ml)}
