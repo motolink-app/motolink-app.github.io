@@ -14,7 +14,7 @@
 <link rel="icon" href="img/icon-192.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="lib/leaflet.css">
-<link rel="stylesheet" href="style.css?v=1.4.58">
+<link rel="stylesheet" href="style.css?v=1.4.59">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Mono:wdth,wght@62.5..100,700..900&display=swap" rel="stylesheet">
 </head>
@@ -43,8 +43,8 @@
       </div>
 
       <div class="tiles">
-        <button id="createBtn" class="tile oda"><span class="ti">＋</span>Oda<br>oluştur</button>
-        <button id="codeBtn" class="tile kod"><span class="ti">⮕</span>Kodla<br>katıl</button>
+        <button id="createBtn" class="tile oda"><span class="ti">＋</span><span data-en="Create&lt;br&gt;room">Oda<br>oluştur</span></button>
+        <button id="codeBtn" class="tile kod"><span class="ti">⮕</span><span data-en="Join with&lt;br&gt;code">Kodla<br>katıl</span></button>
       </div>
 
       <!-- 1.2.0: kırmızı dijital sayaçlar -->
@@ -57,7 +57,7 @@
 
       <button id="homeVideo" class="vkey"><svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg><span><b>YOL VİDEOSU</b><small>rotanı videoya çevir</small></span></button>
 
-      <div class="gift2"><img src="img/tmp.png" alt="TMP"><p><b>MotoLink</b> uygulaması,<br><b>Türkiye Motosiklet Platformu</b> ve<br><b>Gönüllü Afet Müdahale Ekibi Derneği</b><br>üye ve gönüllülerinin emeği,<br>yol ve saha tecrübeleriyle geliştirildi.</p><img src="img/game.png" alt="GAME"></div>
+      <div class="gift2"><img src="img/tmp.png" alt="TMP"><p data-en="&lt;b&gt;MotoLink&lt;/b&gt; was developed by&lt;br&gt;members &amp;amp; volunteers of&lt;br&gt;&lt;b&gt;Türkiye Motosiklet Platformu&lt;/b&gt; and&lt;br&gt;&lt;b&gt;Gönüllü Afet Müdahale Ekibi Derneği&lt;/b&gt;&lt;br&gt;with their road and field experience."><b>MotoLink</b> uygulaması,<br><b>Türkiye Motosiklet Platformu</b> ve<br><b>Gönüllü Afet Müdahale Ekibi Derneği</b><br>üye ve gönüllülerinin emeği,<br>yol ve saha tecrübeleriyle geliştirildi.</p><img src="img/game.png" alt="GAME"></div>
       <div class="note">iPhone web sürümü · Sürüşte ekran açık kalmalı: ekran kilitlenirse ya da başka uygulamaya geçersen ses kesilir, geri dönünce kendiliğinden bağlanır.</div>
     </section>
 
@@ -260,11 +260,16 @@
 
     <!-- 5 · AYARLAR -->
     <section id="p-set" class="page">
-      <div class="verbox raised"><b id="verBig">web 1.4.58</b><small id="verFit"></small></div>
+      <div class="verbox raised"><b id="verBig">web 1.4.59</b><small id="verFit"></small></div>
       <div class="sec raised">
         <h4>Görünüm</h4>
         <div class="small">Uygulamanın rengi. Düğmelerin yeri değişmez.</div>
         <div class="panel inset thmodes" id="themeRow"><button class="sw" data-th="dark">Metal Konsol</button><button class="sw" data-th="light">Metal Aydınlık</button><button class="sw" data-th="moddark">Modern Koyu</button><button class="sw" data-th="modlight">Modern Açık</button></div>
+      </div>
+      <div class="sec raised">
+        <h4>🌐 Dil / Language</h4>
+        <div class="small">Otomatik: tarayıcının dili Türkçe değilse uygulama İngilizce açılır.</div>
+        <div class="panel inset thmodes notr" id="langRow"><button class="sw" data-lang="auto">Otomatik / Auto</button><button class="sw" data-lang="tr">Türkçe</button><button class="sw" data-lang="en">English</button></div>
       </div>
       <div class="sec raised">
         <h4>🏆 Sıralama ve ünvanlar</h4>
@@ -374,7 +379,8 @@
 <script src="lib/livekit-client.umd.js"></script>
 <script src="lib/leaflet.js"></script>
 <script src="lib/qrcode.js"></script>
-<script src="config.js?v=1.4.58"></script>
-<script src="app.js?v=1.4.58"></script>
+<script src="i18n.js?v=1.4.59"></script>
+<script src="config.js?v=1.4.59"></script>
+<script src="app.js?v=1.4.59"></script>
 </body>
 </html>
