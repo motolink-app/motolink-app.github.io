@@ -965,3 +965,5 @@ body.th-modern .gift2{background:var(--mc);box-shadow:none;border:1px solid var(
 body.th-modern .gift2 p{color:var(--soft)}body.th-modern .gift2 b{color:var(--text)}
 body.th-modern .cnt-off{color:var(--soft);background:var(--mr);border-color:var(--ml)}
 body.th-light .wordmark,body.th-modlight .wordmark{filter:drop-shadow(1px 0 0 rgba(11,13,16,.6)) drop-shadow(-1px 0 0 rgba(11,13,16,.6)) drop-shadow(0 1px 0 rgba(11,13,16,.6)) drop-shadow(0 -1px 0 rgba(11,13,16,.6)) drop-shadow(0 3px 3px rgba(0,0,0,.3))}
+
+.tx small.un,.rider small.un,.row small.un{color:#ffb02e;font-weight:700;font-size:12.5px}
