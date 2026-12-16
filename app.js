@@ -514,8 +514,8 @@ function renderGuide() {
     });
   }
 
-  // 1.4.61: kullanıcı adı (@ad). Kimlik, oda ve arkadaşlar değişmez; ad sadece mevcut kimliğe bağlanır.
-  // 1.4.61: @kullanıcı adları (arkadaş kodu -> ad), sunucudan toplu çekilir; sunucu eskiyse görünmez
+  // 1.4.62: kullanıcı adı (@ad). Kimlik, oda ve arkadaşlar değişmez; ad sadece mevcut kimliğe bağlanır.
+  // 1.4.62: @kullanıcı adları (arkadaş kodu -> ad), sunucudan toplu çekilir; sunucu eskiyse görünmez
   var UN = {}, UNASKED = {};
   function unOf(key) { if (!UN) return ''; return UN[/^U[A-Z0-9]{10}$/.test(key) ? key : friendCode(key)] || ''; }
   async function unLoad(keys) {
@@ -530,6 +530,17 @@ function renderGuide() {
       if (got) { try { renderFriends(); renderRoomNow(); } catch (e) {} }
     } catch (e) { need.forEach((k) => { delete UNASKED[k]; }); }
   }
+  // 1.4.62: arkadaşlardan şu an bir odada olanlar (sayfa açıkken 30 sn'de bir)
+  var ACT = {}, ACT_AT = 0;
+  async function actLoad() {
+    ACT_AT = Date.now();
+    try {
+      const codes = friends().map((f) => f.code); if (!codes.length) return;
+      const r = await api({ action: 'friends_active', room: 'PUSH', identity: S.id, codes });
+      if (r && Array.isArray(r.active)) { ACT = {}; r.active.forEach((c) => { ACT[c] = 1; }); renderFriends(); }
+    } catch (e) {}
+  }
+  setInterval(() => { try { if (!document.hidden && $('#friends') && $('#friends').offsetParent) actLoad(); } catch (e) {} }, 30000);
   function unLine(key) { const u = unOf(key); return u ? '<small class="un">@' + esc(u) + '</small>' : ''; }
   function userSearchDlg() {
     sheet('<h3>🔍 Kullanıcı adıyla bul</h3><p>Arkadaşının @kullanıcı adını yaz; tam eşleşen kişiyi bulurum.</p>' +
@@ -3272,7 +3283,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.61'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.62'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3359,13 +3370,14 @@ function renderGuide() {
     $('#myCode').textContent = prettyCode(MY_CODE);
     box.innerHTML = callers.map((c, i) => '<div class="row raised"><div class="av" style="background:#ffd23c">' + esc(initial(c.name)) + '</div><div class="tx"><b>' + esc(c.name) + '</b><small>' + esc(c.note || '') + '</small></div>' +
         '<button class="x" data-cadd="' + i + '" aria-label="Kaydet" style="color:var(--green)">＋</button><button class="x" data-cdel="' + i + '" aria-label="Kapat">✕</button></div>').join('') +
-      (l.length ? l.map((f, i) => {
-        const ls = seen[f.code];
-        const sub = prettyCode(f.code) + (ls ? ' · 📍 ' + new Date(ls.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '');
-        return '<div class="row raised" data-f="' + i + '"><div class="av" style="background:' + colorOf(f.code) + '">' + esc(initial(f.name)) + '</div><div class="tx"><b>' + esc(f.name) + '</b>' + unLine(f.code) + '<small>' + sub + '</small></div>' +
+      (l.length ? l.map((f, i) => ({ f, i })).sort((a, b) => ((ACT && ACT[b.f.code]) ? 1 : 0) - ((ACT && ACT[a.f.code]) ? 1 : 0)).map(({ f, i }) => {
+        const ls = seen[f.code], on = !!(ACT && ACT[f.code]);
+        const sub = (on ? '🟢 Odada · şu an aktif · ' : '') + prettyCode(f.code) + (ls ? ' · 📍 ' + new Date(ls.at).toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit' }) : '');
+        return '<div class="row raised" data-f="' + i + '"><div class="av" style="background:' + colorOf(f.code) + (on ? ';box-shadow:0 0 0 3px #2ecf7a' : '') + '">' + esc(initial(f.name)) + '</div><div class="tx"><b>' + esc(f.name) + '</b>' + unLine(f.code) + '<small>' + sub + '</small></div>' +
           '<button class="x" data-nudge="' + i + '" aria-label="Dürt" style="font-size:20px">👋</button><button class="x" data-call="' + i + '" aria-label="Ara" style="color:var(--green);font-size:20px">📞</button></div>';
       }).join('') : '<div class="note" style="margin:0 2px">Henüz arkadaş yok. Odada birinin adına dokunup "Arkadaş olarak ekle" de ya da kodunu yaz.</div>');
     unLoad(l.map((f) => f.code));
+    if (Date.now() - ACT_AT > 20000) setTimeout(actLoad, 300);
     box.querySelectorAll('[data-cadd]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const c = callers[+b.dataset.cadd]; const er = addFriend(c.name, c.code); toast(er || (c.name + ' arkadaşlarına eklendi.')); });
     box.querySelectorAll('[data-cdel]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const c = callers[+b.dataset.cdel]; store.set('callers', (store.get('callers', []) || []).filter((x) => x.code !== c.code)); renderFriends(); });
     box.querySelectorAll('[data-nudge]').forEach((b) => b.onclick = (e) => { e.stopPropagation(); const f = l[+b.dataset.nudge]; nudgeSend(f.code, f.name); });
@@ -3393,7 +3405,7 @@ function renderGuide() {
       b.querySelector('#afInv').onclick = () => shareAppInvite();
       b.querySelector('#afOk').onclick = async () => {
         const raw = b.querySelector('#afCode').value.trim();
-        if (raw.startsWith('@')) {   // 1.4.61: @kullanıcı adı ile ekle
+        if (raw.startsWith('@')) {   // 1.4.62: @kullanıcı adı ile ekle
           try {
             const r = await api({ action: 'user_find', room: 'PUSH', identity: S.id, name: raw });
             if (!r.found) { b.querySelector('#afErr').textContent = 'Bu kullanıcı adı bulunamadı.'; return; }
