@@ -514,6 +514,70 @@ function renderGuide() {
     });
   }
 
+  // 1.4.60: kullanıcı adı (@ad). Kimlik, oda ve arkadaşlar değişmez; ad sadece mevcut kimliğe bağlanır.
+  function cleanUser(t) {
+    const m = { 'ç': 'c', 'ğ': 'g', 'ı': 'i', 'ö': 'o', 'ş': 's', 'ü': 'u', 'Ç': 'c', 'Ğ': 'g', 'İ': 'i', 'I': 'i', 'Ö': 'o', 'Ş': 's', 'Ü': 'u' };
+    return String(t || '').trim().replace(/^@+/, '').split('').map((c) => m[c] || c).join('').toLowerCase().replace(/[^a-z0-9_.]/g, '').slice(0, 20);
+  }
+  function usernameDlg(welcome, canSkip, after) {
+    const head = welcome
+      ? '<h3>Hoş geldin! Seni tanıyalım 🏍</h3><p>Arkadaşların seni @kullanıcı adınla bulsun. Odaların ve arkadaşların bu hesapta kalır.</p>'
+      : '<h3>Kullanıcı adını seç, arkadaşlarınla paylaş</h3><p>• Akılda kalır: @ahmet.moto gibi, kod ezberlemek yok<br>• Sadece sana ait: kimse aynı adı alamaz<br>• Odaların ve arkadaşların aynen kalır, hiçbir şey kaybolmaz</p>';
+    sheet(head +
+      '<input id="unReal" class="input inset" maxlength="24" placeholder="Gerçek adın" value="' + esc(S.name) + '">' +
+      '<input id="unIn" class="input inset" maxlength="20" autocapitalize="none" autocomplete="off" spellcheck="false" placeholder="@kullanıcı adın" value="' + esc(store.get('username', '') ? '@' + store.get('username', '') : '') + '">' +
+      '<div class="small" id="unSt">Harf, rakam, _ ve . kullanabilirsin (3-20 karakter). Ayda bir değiştirebilirsin.</div>' +
+      '<button id="unOk" class="mbtn amber">' + (welcome ? 'DEVAM ET' : 'KULLANICI ADIMI SEÇ') + '</button>' +
+      (canSkip ? '<button id="unNo" class="mbtn raised">Daha sonra</button>' : ''), (b) => {
+      const inp = b.querySelector('#unIn'), st = b.querySelector('#unSt');
+      let tm = null, seq = 0;
+      const say = (t, ok) => { st.textContent = t; st.style.color = ok ? '#46e38a' : '#ff6b6b'; };
+      inp.oninput = () => {
+        const c = cleanUser(inp.value); inp.value = c ? '@' + c : '';
+        clearTimeout(tm);
+        if (!c) { st.style.color = ''; st.textContent = 'Harf, rakam, _ ve . kullanabilirsin (3-20 karakter). Ayda bir değiştirebilirsin.'; return; }
+        if (c.length < 3) { say('En az 3 karakter olmalı.'); return; }
+        const my = ++seq;
+        tm = setTimeout(async () => {
+          try {
+            const r = await api({ action: 'user_check', room: 'PUSH', identity: S.id, name: c });
+            if (my !== seq) return;
+            r.free ? say('✓ Boş, alabilirsin', true) : say(r.reason || 'Bu ad alınmış.');
+          } catch (e) { if (my === seq) say(e.message); }
+        }, 500);
+      };
+      b.querySelector('#unOk').onclick = async () => {
+        const rn = b.querySelector('#unReal').value.trim().replace(/\s+/g, ' '), c = cleanUser(inp.value);
+        if (rn.length < 2) { say('Gerçek adını yaz.'); return; }
+        if (c.length < 3) { say('Kullanıcı adı en az 3 karakter olmalı.'); return; }
+        try {
+          await api({ action: 'user_set', room: 'PUSH', identity: S.id, name: c, realName: rn });
+          store.set('username', c); store.set('unAsked', 0);
+          S.name = rn; store.set('name', rn); $('#nameInput').value = rn;
+          closeSheet(); renderHome(); try { renderUserBtn(); } catch (e) {}
+          toast('✓ Kullanıcı adın: @' + c, 4000);
+          if (after) after();
+        } catch (e) { say(e.message); }
+      };
+      if (canSkip) b.querySelector('#unNo').onclick = () => { store.set('unAsked', Date.now()); closeSheet(); };
+    });
+  }
+  function renderUserBtn() {
+    const u = store.get('username', ''), bt = $('#userBtn');
+    if (bt) bt.textContent = u ? '@' + u + ' (değiştir)' : '@ Kullanıcı adı seç';
+  }
+  async function usernameStartup() {
+    if (store.get('username', '')) { renderUserBtn(); return; }
+    let me;
+    try { me = await api({ action: 'user_get', room: 'PUSH', identity: S.id }); } catch (e) { return; }   // eski sunucu / internet yok: sessizce vazgeç
+    if (me && me.username) { store.set('username', me.username); if (!S.name && me.realName) { S.name = me.realName; store.set('name', me.realName); $('#nameInput').value = me.realName; renderHome(); } renderUserBtn(); return; }
+    const at = store.get('unAsked', 0) || 0;
+    if (at && Date.now() - at < 3 * 24 * 3600e3) return;
+    usernameDlg(!S.name, true);
+  }
+  $('#userBtn').onclick = () => usernameDlg(false, true);
+  renderUserBtn();
+
   function askCode(prefill) {
     sheet('<h3>Kodla katıl</h3><p>Arkadaşının verdiği oda kodunu yaz.</p>' +
       '<input id="cdIn" class="input inset" maxlength="32" autocapitalize="characters" placeholder="ör. KARTAL-SURUSU" value="' + esc(prefill || '') + '">' +
@@ -3164,7 +3228,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.59'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.60'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3278,11 +3342,21 @@ function renderGuide() {
   }
   $('#addFriendBtn').onclick = () => {
     sheet('<h3>＋ Arkadaş ekle</h3><p>Arkadaşının uygulamada "Arkadaş kodum" yazan kodunu gir. Odadaysanız adına dokunup "Arkadaş olarak ekle" de diyebilirsin.</p>' +
-      '<input id="afName" class="input inset" maxlength="24" placeholder="Adı"><input id="afCode" class="input inset" maxlength="30" placeholder="Kodu (U…)" autocapitalize="characters" autocomplete="off">' +
+      '<input id="afName" class="input inset" maxlength="24" placeholder="Adı"><input id="afCode" class="input inset" maxlength="30" placeholder="Kodu (U…) ya da @kullanıcı adı" autocapitalize="none" autocomplete="off">' +
       '<div class="small" id="afErr" style="color:#ff6b6b"></div><button class="mbtn amber" id="afOk">Ekle</button><button class="mbtn raised" id="afInv">✉️ MotoLink\'e davet et (SMS / WhatsApp)</button><button class="mbtn raised" id="afNo">Vazgeç</button>', (b) => {
       b.querySelector('#afNo').onclick = closeSheet;
       b.querySelector('#afInv').onclick = () => shareAppInvite();
-      b.querySelector('#afOk').onclick = () => {
+      b.querySelector('#afOk').onclick = async () => {
+        const raw = b.querySelector('#afCode').value.trim();
+        if (raw.startsWith('@')) {   // 1.4.60: @kullanıcı adı ile ekle
+          try {
+            const r = await api({ action: 'user_find', room: 'PUSH', identity: S.id, name: raw });
+            if (!r.found) { b.querySelector('#afErr').textContent = 'Bu kullanıcı adı bulunamadı.'; return; }
+            const er2 = addFriend(b.querySelector('#afName').value || r.name, r.code);
+            if (er2) b.querySelector('#afErr').textContent = er2; else { closeSheet(); toast('✓ ' + r.name + ' arkadaşlarına eklendi.'); }
+          } catch (e) { b.querySelector('#afErr').textContent = e.message; }
+          return;
+        }
         const er = addFriend(b.querySelector('#afName').value, b.querySelector('#afCode').value);
         if (er) b.querySelector('#afErr').textContent = er; else { closeSheet(); toast('Arkadaş eklendi.'); }
       };
@@ -3847,6 +3921,7 @@ function renderGuide() {
   }
   if (qc) { try { history.replaceState(null, '', location.pathname); } catch (e) {} }
   window.addEventListener('resize', () => { fit($('#greet'), 26, 14); if (map) map.invalidateSize(); });
+  setTimeout(() => { try { usernameStartup(); } catch (e) {} }, 2500);
   if ('serviceWorker' in navigator) { window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(() => {})); }
   if (!LK) toast('Ses bileşeni yüklenemedi. Sayfayı yenile.', 8000);
 })();
