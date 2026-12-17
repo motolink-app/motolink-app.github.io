@@ -514,8 +514,8 @@ function renderGuide() {
     });
   }
 
-  // 1.4.62: kullanıcı adı (@ad). Kimlik, oda ve arkadaşlar değişmez; ad sadece mevcut kimliğe bağlanır.
-  // 1.4.62: @kullanıcı adları (arkadaş kodu -> ad), sunucudan toplu çekilir; sunucu eskiyse görünmez
+  // 1.4.63: kullanıcı adı (@ad). Kimlik, oda ve arkadaşlar değişmez; ad sadece mevcut kimliğe bağlanır.
+  // 1.4.63: @kullanıcı adları (arkadaş kodu -> ad), sunucudan toplu çekilir; sunucu eskiyse görünmez
   var UN = {}, UNASKED = {};
   function unOf(key) { if (!UN) return ''; return UN[/^U[A-Z0-9]{10}$/.test(key) ? key : friendCode(key)] || ''; }
   async function unLoad(keys) {
@@ -530,7 +530,7 @@ function renderGuide() {
       if (got) { try { renderFriends(); renderRoomNow(); } catch (e) {} }
     } catch (e) { need.forEach((k) => { delete UNASKED[k]; }); }
   }
-  // 1.4.62: arkadaşlardan şu an bir odada olanlar (sayfa açıkken 30 sn'de bir)
+  // 1.4.63: arkadaşlardan şu an bir odada olanlar (sayfa açıkken 30 sn'de bir)
   var ACT = {}, ACT_AT = 0;
   async function actLoad() {
     ACT_AT = Date.now();
@@ -2706,8 +2706,39 @@ function renderGuide() {
   $('#nvEnd').onclick = () => nvStop();
   $('#nvCen').onclick = () => { NV.follow = true; if (NV.pos) NV.map.setView([NV.pos.lat, NV.pos.lon], 17); };
   $('#nvSnd').onclick = () => { NV.snd = !NV.snd; $('#nvSnd').textContent = NV.snd ? '🔊' : '🔇'; if (!NV.snd) { try { speechSynthesis.cancel(); } catch (e) {} } toast(NV.snd ? 'Sesli yol tarifi açık' : 'Sesli yol tarifi kapalı', 1800); };
-  $('#nvExt').onclick = () => openExternalNav(rLast);
-  $('#rNav').onclick = () => { if (!rLast) { toast('Önce rotayı oluştur.'); return; } nvStart(rLast); };
+  $('#nvExt').onclick = () => { if (rLast) navChoose(rLast); };
+  // 1.4.63: navigasyon uygulaması tercihi (MotoLink / Google / Apple / Yandex). Seçim hatırlanır; uzun basınca değiştirilir.
+  function navPref() { try { return localStorage.getItem('navApp') || ''; } catch (e) { return ''; } }
+  function navLaunch(R, app) {
+    const s = R.stops, a = s[0], b = s[s.length - 1], mid = s.slice(1, -1);
+    if (app === 'google') window.open('https://www.google.com/maps/dir/?api=1&travelmode=driving&origin=' + a.lat + ',' + a.lon + '&destination=' + b.lat + ',' + b.lon + (mid.length ? '&waypoints=' + mid.map((x) => x.lat + ',' + x.lon).join('|') : ''), '_blank');
+    else if (app === 'apple') window.open('https://maps.apple.com/?dirflg=d&saddr=' + a.lat + ',' + a.lon + '&daddr=' + b.lat + ',' + b.lon, '_blank');
+    else if (app === 'yandex') window.open('https://yandex.com.tr/maps/?rtext=' + s.map((x) => x.lat + ',' + x.lon).join('~') + '&rtt=auto', '_blank');
+    else nvStart(R);
+  }
+  function navChoose(R) {
+    const cur = navPref();
+    const mk = (k, t) => '<button class="mbtn ' + (cur === k ? 'amber' : 'raised') + '" data-k="' + k + '">' + (cur === k ? '✓ ' : '') + t + '</button>';
+    sheet('<h3>🧭 Navigasyon hangi uygulamada açılsın?</h3><p>Seçimin hatırlanır. Değiştirmek için Navigasyon tuşuna uzun bas.</p>' +
+      mk('motolink', 'MotoLink (uygulama içi, sesli)') + mk('google', 'Google Haritalar') + (isIOS ? mk('apple', 'Apple Haritalar' + (R.stops.length > 2 ? ' (ara duraksız)' : '')) : '') + mk('yandex', 'Yandex Haritalar') +
+      '<button class="mbtn raised" data-k="">Vazgeç</button>', (bx) => {
+        bx.querySelectorAll('[data-k]').forEach((bt) => { bt.onclick = () => { const k = bt.getAttribute('data-k'); closeSheet(); if (!k) return; try { localStorage.setItem('navApp', k); } catch (e) {} navLaunch(R, k); }; });
+      });
+  }
+  (function () {
+    const b = $('#rNav'); let t = null, long = false;
+    const down = () => { long = false; t = setTimeout(() => { long = true; if (rLast) navChoose(rLast); }, 600); };
+    const up = () => { clearTimeout(t); };
+    b.addEventListener('touchstart', down, { passive: true }); b.addEventListener('touchend', up); b.addEventListener('touchmove', up);
+    b.addEventListener('mousedown', down); b.addEventListener('mouseup', up); b.addEventListener('mouseleave', up);
+    b.addEventListener('contextmenu', (e) => e.preventDefault());
+    b.onclick = () => {
+      if (long) { long = false; return; }
+      if (!rLast) { toast('Önce rotayı oluştur.'); return; }
+      const pf = navPref();
+      if (!pf) navChoose(rLast); else navLaunch(rLast, pf);
+    };
+  })();
   $('#planBack').onclick = () => go(PLAN.from || 'map');
   $('#planNew').onclick = () => openPlan(null, 'routes');
   // Harita sayfasından: "Nereye gidiyoruz?" yazınca rota oluştur açılır; Nereden = Konumum, yazdığın yer için öneriler çıkar
@@ -3283,7 +3314,7 @@ function renderGuide() {
     $('#liteAuto').textContent = store.get('lite', null) === null ? '(otomatik: ' + (autoLite() ? 'açık' : 'kapalı') + ')' : '';
     c.onchange = () => { store.set('lite', c.checked); applyLite(); $('#liteAuto').textContent = ''; toast(c.checked ? 'Hafif mod açıldı.' : 'Hafif mod kapandı.'); };
   })();
-  const APP_VER = 'web 1.4.62'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
+  const APP_VER = 'web 1.4.63'; $('#ver').textContent = APP_VER; $('#verBig').textContent = APP_VER;
   setTimeout(() => { try { $('#verFit').textContent = window.__fitInfo || ''; } catch (e) {} }, 1500);   // 1.4.13: ekran ölçüsü (sorun olursa ekran görüntüsünden bakılır)
   $('#privacyBtn').onclick = () => window.open(CFG.SERVER + '?page=gizlilik', '_blank');
   $('#wipeBtn').onclick = () => {
@@ -3405,7 +3436,7 @@ function renderGuide() {
       b.querySelector('#afInv').onclick = () => shareAppInvite();
       b.querySelector('#afOk').onclick = async () => {
         const raw = b.querySelector('#afCode').value.trim();
-        if (raw.startsWith('@')) {   // 1.4.62: @kullanıcı adı ile ekle
+        if (raw.startsWith('@')) {   // 1.4.63: @kullanıcı adı ile ekle
           try {
             const r = await api({ action: 'user_find', room: 'PUSH', identity: S.id, name: raw });
             if (!r.found) { b.querySelector('#afErr').textContent = 'Bu kullanıcı adı bulunamadı.'; return; }
